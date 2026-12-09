@@ -93,13 +93,13 @@ function kotaroFate(r){const c=r.comp.kotaro;if(c.st!=='alive')return;const p=ko
  if(p>=.15&&x<p+.3){c.st='hurt';r.hurt.push('kotaro');r.ex.fate=1;r.ex.log.push('Kotarō ranny w ramię. Żyje. Woreczek matki ma przecięty, ale go nie zgubił.');return;}
  r.ex.fate=0;}
 function szwFate(r){const c=r.comp.szw;if(c.st!=='alive')return;const F=r.fl,x=rr();let p=0,h=.05;
- if(!F.shield){if(F.front){p=.8;h=.2;}else{p=0;h=.85;}}
+ if(!F.shield){if(F.front){p=.8*lvSzwMul(r);h=.2;}else{p=0;h=.85;}}
  if(x<p&&lvCare(r)){c.st='hurt';r.hurt.push('szw');r.ex.fate2=1;r.ex.log.push(`${SZW} dostał strzałę pod żebra. ${T(r,'Ciągniesz go za tarcze i przyciskasz ranę do zmroku.','Opatrujesz go sama w obozie, noc po nocy.')} Żyje.`);return;}
  if(x<p){addDeath(r,'szw',T(r,'Hakata, 10/20 1274 — bez osłony','Hakata, 10/20 1274 — wieść od zastępcy'));r.ex.fate2=2;
   const d=r.ex.deed;if(d&&d.wit===SZW+' (szwagier)'){d.wit=null;r.ex.log.push(`Twój jedyny świadek, ${SZW}, nie żyje. Martwy świadek nie zezna.`);}return;}
  if(x<p+h){c.st='hurt';r.hurt.push('szw');r.ex.fate2=1;r.ex.log.push(`${SZW} dostał strzałę w bok. Żyje.`);return;}r.ex.fate2=0;}
 function gonzaFate(r){const c=r.comp.gonza;if(c.st!=='alive')return;const F=r.fl;r.ex.fate=0;
- if(F.gonzaHome||r.ex.skip||r.ex.risk===0)return;const p=F.ownBoat?.04:(r.comp.gonza.b>=3?.6:.8),x=rr();
+ if(F.gonzaHome||r.ex.skip||r.ex.risk===0)return;const p=F.ownBoat?.04:(r.comp.gonza.b>=3?.6:.8)*lvGonzaMul(r),x=rr();
  if(x<p&&lvCare(r)){c.st='hurt';r.hurt.push('gonza');r.ex.fate=1;r.ex.log.push(T(r,'Gonza znika pod wodą. Skaczesz za nim w ciemność. Wyciągasz go za włosy, już bez tchu. Na brzegu wypluwa pół zatoki.','Gonza wraca wyłowiony z morza, siny. Grzejesz go przy ogniu do rana. Przeżywa.'));return;}
  if(x<p){addDeath(r,'gonza',T(r,'Shikanoshima, noc 1281 — na przeładowanej łodzi','Shikanoshima, noc 1281 — wieść od zastępcy').replace(' — na przeładowanej łodzi',F.ownBoat?' — w łodzi rodu':' — na przeładowanej łodzi'));r.ex.fate=2;return;}
  if(p>=.15&&x<p+.2){c.st='hurt';r.hurt.push('gonza');r.ex.fate=1;r.ex.log.push('Gonza wpadł do morza. Wyciągnęliście go za chorągiew.');}}

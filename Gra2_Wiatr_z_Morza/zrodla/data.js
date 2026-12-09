@@ -23,7 +23,8 @@ const POLICY={eco:{n:'Oszczędnie',i:'🪙',d:'Niski dochód, spokojna wieś, za
 const FOCUS={guard:{n:'Straż osobiście',i:'⛩',d:'Liczysz się za 2 ludzi na straży. Dowódca cię widzi.'},
  train:{n:'Łuk i koń',i:'🏹',d:'Ćwiczysz z ludźmi. Rośnie umiejętność.'},
  estate:{n:'Objazd posiadłości',i:'🌾',d:'Uspokajasz wieś (+20% dochodu), sprawdzasz zarządcę.'},
- docs:{n:'Pisma i świadkowie',i:'📜',d:'Zbierasz potwierdzenia zasług (do petycji).'}};
+ docs:{n:'Pisma i świadkowie',i:'📜',d:'Zbierasz potwierdzenia zasług (do petycji).'},
+ rest:{n:'Odpoczynek',i:'🍵',d:'Nic nie robisz osobiście. Siły wracają szybciej (+25).'}};
 const FOCUS_F={train:{n:'Rachunki i zastępca',i:'🧮',d:'Uczysz zastępcę i liczysz zapasy. Rośnie umiejętność.'}};
 const COST={men:3,horses:5,arrows:1,prov:1,boats:8};
 const UPK={men:1,horses:.5};

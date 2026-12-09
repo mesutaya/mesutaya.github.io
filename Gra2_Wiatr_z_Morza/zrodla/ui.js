@@ -50,7 +50,7 @@ function japanSVG(r){const g=GEO.jp,P=(a,b)=>proj(g,a,b);
 
 /* ---------- elementy ---------- */
 function header(){const r=G.run;const inG=r&&!['end','inter','interres','intro'].includes(r.phase);let h=`<div class="hrow"><span class="logo">${inG?'':'WIATR Z MORZA'}</span>`;
- if(inG)h+=`<span class="stat">${SEAS_I[szOf(r.s)]}<b>${yearOf(r.s)}</b></span><span class="stat">🌾<b class="${r.rice<5?'bad':''}">${Math.floor(r.rice)}</b></span><span class="stat">👥<b>${r.men}</b></span><span class="stat">⭐<b>${r.zas}</b></span><span class="stat">📜<b class="${r.rep<25?'bad':''}">${r.rep}</b></span>`;
+ if(inG)h+=`<span class="stat">${SEAS_I[szOf(r.s)]}<b>${yearOf(r.s)}</b></span><span class="stat">🌾<b class="${r.rice<5?'bad':''}">${Math.floor(r.rice)}</b></span>${r.unl.log?`<span class="stat">👥<b>${r.men}</b></span>`:''}${r.s>=7||r.zas>0?`<span class="stat">⭐<b>${r.zas}</b></span>`:''}${r.unl.guard?`<span class="stat">📜<b class="${r.rep<25?'bad':''}">${r.rep}</b></span>`:''}`;
  else h+=`<span class="stat">⚡ Dyscyplina <b>${G.meta.disc}</b></span>`;
  return h+`<button class="qs" data-a="qsave" aria-label="Szybki zapis">💾</button></div>`;}
 function mentorBox(r,i){const p=PR[i%PR.length];return`<div class="prin"><b>${p[0]}</b><br><span class="sm">${r?`Stary ${esc(r.mentor)}: `:''}„${p[1]}”</span></div><p class="xs mut">W grze: ${p[2]}</p>`;}
@@ -94,8 +94,8 @@ function viewHist(){const r=G.run,H=HIST[r.s];let h=`<div class="card"><div clas
  h+='</div>';if(H.lesson!=null)h+=`<div class="card">${mentorBox(r,H.lesson)}</div>`;return h;}
 function viewHistRes(){const r=G.run;return`<div class="card"><h2>${esc(HIST[r.s].t)}</h2>${nl(r.histRes)}<button class="btn" data-a="histNext">Dalej ▶</button></div>`;}
 function goodsRow(r,k){const G2=GOODS[k];const can=r.rice>=COST[k]&&canBuy(r,k);return`<div class="row" style="margin:6px 0"><div style="flex:3"><b>${G2[0]} ${G2[1]}: ${k==='prov'?r[k].toFixed(1):r[k]}</b><div class="xs mut">${G2[2]}</div></div><button class="chip" style="flex:0 0 44px" data-a="buy" data-v="${k}:-1" ${r[k]<1?'disabled':''}>−</button><button class="chip" style="flex:0 0 44px" data-a="buy" data-v="${k}:1" ${can?'':'disabled'}>+</button></div>`;}
-function viewPlan(){const r=G.run,fc=forecast(),st=r.steward,away=r.hero.away;
- let h=`<div class="card"><div class="row"><h2 style="flex:3">${SEAS_I[szOf(r.s)]} ${seasonLabel(r.s)}</h2><span class="tag" style="flex:0 0 auto">${esc(rankName(r))}</span></div>`;
+function viewPlan(){const r=G.run,fc=forecast(),st=r.steward,away=r.hero.away;ensureLv(r);
+ let h=newTabCard(r)+`<div class="card"><div class="row"><h2 style="flex:3">${SEAS_I[szOf(r.s)]} ${seasonLabel(r.s)}</h2><span class="tag" style="flex:0 0 auto">${esc(rankName(r))}</span></div>`;
  if(r.newSys&&SYS[r.newSys])h+=`<div class="ok"><b>${SYS[r.newSys][0]}</b><br><span class="sm">${SYS[r.newSys][1]}</span></div>`;
  if(away)h+=`<div class="warn">${T(r,'Jesteś','Jesteś')} w drodze do Kamakury. Zarządca i ludzie działają według twojej polityki.</div>`;
  const net=fc.inc-fc.up;h+=`<div class="kpi"><div><b>+${fc.inc.toFixed(1)}</b><span class="xs mut">dochód</span></div><div><b>−${fc.up.toFixed(1)}</b><span class="xs mut">utrzymanie</span></div><div><b class="${net<0?'bad':'good'}">${net>=0?'+':''}${net.toFixed(1)}</b><span class="xs mut">bilans</span></div></div></div>`;
@@ -104,7 +104,7 @@ function viewPlan(){const r=G.run,fc=forecast(),st=r.steward,away=r.hero.away;
  if(r.unl.guard){h+=`<div class="card"><h2>⛩ Straż na wybrzeżu</h2><div class="row"><div style="flex:3">Wysyłasz: <b>${Math.min(r.guard,guardMax(r))}</b> · wymagane: <b>${fc.q}</b>${r.focus==='guard'&&!away?' · ty: +2':''}</div><button class="chip" style="flex:0 0 44px" data-a="guard" data-v="-1">−</button><button class="chip" style="flex:0 0 44px" data-a="guard" data-v="1" ${r.guard>=guardMax(r)?'disabled':''}>+</button></div>`;
   if(wallTurn(r))h+=`<div class="row" style="margin-top:8px"><div style="flex:3">🧱 Odcinek muru: ${r.wall}/3 · koszt 3 ryżu + 1 człowiek</div><button class="chip ${r.wallOn?'on':''}" style="flex:0 0 auto" data-a="wall">${r.wallOn?'Budujemy':'Wstrzymane'}</button></div>`;
   h+=`</div>`;}
- if(!away){const FF=Object.assign({},FOCUS,r.hero.sex==='f'?FOCUS_F:{});h+=`<div class="card"><h2>Ty w tej porze</h2><p class="xs mut">Jedna sprawa osobiście. Resztę delegujesz.</p><div class="chips">${Object.keys(FF).filter(k=>k!=='guard'||r.unl.guard).map(k=>`<button class="chip ${r.focus===k?'on':''}" data-a="focus" data-v="${k}">${FF[k].i} ${FF[k].n}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${(FF[r.focus]||FF.estate).d}</p></div>`;h+=eveCard(r);}
+ if(!away){const FF=Object.assign({},FOCUS,r.hero.sex==='f'?FOCUS_F:{});h+=`<div class="card"><h2>Ty w tej porze</h2><p class="xs mut">Jedna sprawa osobiście. Resztę delegujesz.</p><div class="xs">Siły: <b class="${r.hero.e<25?'bad':''}">${r.hero.e}</b>/100 · koszt: ${FCOST[r.focus]||0}${r.lv.eve&&r.lv.eve!=='rest'?' + wieczór '+EVE_COST:''} · odnowa +${REGEN}${r.focus==='rest'?' +25':''}</div>${bar(r.hero.e,r.hero.e<25)}<div class="chips">${Object.keys(FF).filter(k=>k!=='guard'||r.unl.guard).map(k=>`<button class="chip ${r.focus===k?'on':''}" data-a="focus" data-v="${k}">${FF[k].i} ${FF[k].n}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${(FF[r.focus]||FF.estate).d}</p></div>`;h+=eveCard(r);}
  const warn=[];if(r.rice+fc.inc-fc.up<0)warn.push('Zabraknie ryżu — ludzie odejdą!');if(r.unl.guard&&fc.sent<fc.q)warn.push(`Za mało ludzi na straży (${fc.sent}/${fc.q}).`);if(wallTurn(r)&&(!r.wallOn||r.rice<3))warn.push('Mur nie postąpi.');if(r.estate.unrest>=60)warn.push('Wieś blisko buntu.');
  h+=`<div class="card"><div class="${warn.length?'warn':'ok'}">${warn.length?warn.map(w=>'⚠️ '+w).join('<br>'):'Plan wygląda dobrze.'}</div><button class="btn" data-a="exec">Przeżyj tę porę ▶</button></div>`;
  if(r.pz&&!away){const z=r.pz;h+=`<div class="card"><h2>🧩 Trening umysłu</h2>${z.done?`<p class="${z.win?'good':'mut'}">${z.win?'Zaliczony ✔':'Na tę porę koniec.'}</p>`:`<p><b>${PZ[z.k].n}</b> <span class="tag">${PZ[z.k].k}</span></p><p class="xs mut">Nagroda: ${PZ[z.k].r}</p><button class="btn2" data-a="pzOpen">Otwórz ›</button>`}</div>`;}
@@ -188,9 +188,26 @@ function viewLife(){const M=G.meta,ms=todayMissions(),P=PR[hashStr(dkey())%PR.le
  h+=`<div class="card"><h2>📓 Dziennik lekcji</h2>${M.journal.length?M.journal.slice(0,12).map(j=>`<p class="sm"><span class="${j.win?'good':'bad'}">${j.win?'✔':'✖'}</span> <b>${esc(j.op)}</b> <span class="mut xs">${j.d}</span><br>${esc(j.l)}</p>`).join(''):'<p class="sm mut">Lekcje z ukończonych partii pojawią się tutaj.</p>'}</div>`;
  h+=`<div class="card"><h2>⚔️ Droga łuku i konia</h2><p class="xs mut">Zasady w duchu „Extreme Ownership” (J. Willink, L. Babin), opowiedziane słowami starego wojownika. „Bushidō” jako spisany kodeks to dopiero epoka Edo — w XIII w. mówiono o „drodze łuku i konia” (kyūba no michi).</p>${PR.map(p=>`<div class="prin"><b>${p[0]}</b><br><span class="sm">„${p[1]}”</span><br><span class="xs mut">W grze: ${p[2]}</span></div>`).join('')}</div>`;
  return h;}
+/* ---------- stopniowe wprowadzanie zakładek (jak Gra 1 v4.1) ---------- */
+const TAB_UNL=[
+ {k:'rod',s:0,i:'🏮',n:'Ród',t:'Twój ród, zarządca i herb. Tu widać też, czego się uczysz i jak rośniesz.'},
+ {k:'mapa',s:3,i:'🗺️',n:'Mapy',t:'Zatoka Hakata i Kiusiu. Mapa odsłania się razem ze strażą i wojną; ⭐ oznacza twoje spisane czyny.'},
+ {k:'life',s:4,i:'🌅',n:'Życie',t:'Trening poza grą: plan dnia i misje. Dyscyplina z prawdziwego życia daje drobną premię w grze.'},
+ {k:'pam',s:7,i:'🕯️',n:'Pamięć',t:'Ludzie, którzy są z tobą, i ci, których straciłeś. Po każdej bitwie także jej schemat.'}];
+const preGame=r=>['inter','interres','intro'].includes(r.phase);
+function tabOn(k){const r=G.run;if(k==='gra'||k==='hq')return true;const d=TAB_UNL.find(x=>x.k===k);if(!d)return true;
+ if(!r)return k==='life'?G.meta.disc>0:k==='pam'?!!G.meta.mem:false;
+ if(r.phase==='end')return true;if(preGame(r))return false;
+ return r.s>=d.s||(k==='pam'&&r.lost&&r.lost.length>0);}
+function ensureTabs(r){if(r&&!r.seenT)r.seenT=preGame(r)?[]:TAB_UNL.filter(d=>r.s>d.s).map(d=>d.k);}
+function newTabs(r){ensureTabs(r);return TAB_UNL.filter(d=>tabOn(d.k)&&!r.seenT.includes(d.k));}
+function newTabCard(r){const n=newTabs(r);if(!n.length)return'';const d=n[0];
+ return`<div class="card newt"><div class="xs mut">NOWE</div><h3 style="margin-top:4px">${d.i} Zakładka „${d.n}”</h3><p class="sm">${d.t}</p><div class="row"><button class="btn" data-a="tab" data-v="${d.k}">Zobacz</button><button class="btn2" data-a="tabLater" data-v="${d.k}">Później</button></div></div>`;}
 function render(){document.getElementById('hd').innerHTML=header();
+ if(!tabOn(UI.tab))UI.tab='gra';
  clearTimer();document.getElementById('main').innerHTML={gra:viewGame,mapa:viewMap,rod:viewRod,pam:viewPam,life:viewLife,hq:viewHQ}[UI.tab]();startTimer();
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.tab));}
+ const nw=G.run?newTabs(G.run).map(d=>d.k):[];
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===UI.tab);b.style.display=tabOn(b.dataset.v)?'':'none';b.classList.toggle('new',nw.includes(b.dataset.v));});}
 let tt;function toast(m,ms=2400){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms);}
 function stamp(){const d=new Date();return d.toLocaleDateString('pl-PL')+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});}
 function copyFrom(id,txt){const t=document.getElementById(id);if(txt!=null)t.value=txt;t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Skopiowano. Wklej np. do Notatek.'),()=>toast('Zaznaczono — skopiuj ręcznie.'));}catch(e){toast('Zaznaczono — skopiuj ręcznie.');}}
@@ -198,7 +215,8 @@ function copyFrom(id,txt){const t=document.getElementById(id);if(txt!=null)t.val
 /* ---------- akcje ---------- */
 const toTop=()=>{try{scrollTo(0,0);}catch(e){}};
 const A={
- tab:v=>{UI.tab=v;toTop();},
+ tab:v=>{UI.tab=v;const r=G.run;if(r){ensureTabs(r);if(!r.seenT.includes(v))r.seenT.push(v);}toTop();},
+ tabLater:v=>{const r=G.run;ensureTabs(r);if(!r.seenT.includes(v))r.seenT.push(v);},
  sx:v=>{UI.setup.sex=v;},
  newRun:()=>{newRun({sex:UI.setup.sex,name:UI.setup.name.trim(),code:UI.setup.code||''});toTop();},
  inter:v=>{interChoose(+v);toTop();},
@@ -318,13 +336,13 @@ if(typeof document!=='undefined'&&document.getElementById('main'))boot();
 /* ---------- widoki rozwoju postaci ---------- */
 const dots=v=>`<span style="letter-spacing:2px">${'●'.repeat(v)}${'○'.repeat(5-v)}</span>`;
 function skillsCard(r){ensureLv(r);const l=r.lv;
- return`<div class="card"><h2>🧭 Umiejętności</h2><p class="xs mut">Wiek: ${ageOf(r)} lat. Rosną od tego, co robisz: praca, wieczory, bitwy, śledztwo, pisma. Otwierają opcje — rangi nie dają.</p>${SK.map(k=>`<div class="row" style="margin:4px 0"><div style="flex:2"><b>${SK_I[k]} ${SK_N[k]}</b>${k===gateK(r)?' <span class="tag">'+(r.hero.sex==='f'?'rozkazy':'bitwa')+'</span>':''}</div><div style="flex:3" class="sm">${dots(l.l[k])}<br><span class="xs mut">${esc(LV_N[k][l.l[k]])}</span></div></div>`).join('')}
+ return`<div class="card"><h2>🧭 Umiejętności</h2><p class="xs mut">Wiek: ${ageOf(r)} lat · siły ${r.hero.e}/100. Rosną od tego, co robisz: straż, logistyka, mur, pisma, wieczory, bitwy, śledztwo. Otwierają opcje — rangi ani nagrody nie dają.</p>${SK.map(k=>`<div class="row" style="margin:4px 0"><div style="flex:2"><b>${SK_I[k]} ${SK_N[k]}</b>${k===gateK(r)?' <span class="tag">'+(r.hero.sex==='f'?'rozkazy':'bitwa')+'</span>':''}</div><div style="flex:3" class="sm">${dots(l.l[k])}<br><span class="xs mut">${esc(LV_N[k][l.l[k]])}</span></div></div>`).join('')}
  ${l.cechy.length?`<h3>Cechy</h3>${l.cechy.map(id=>{const t=lvTrait(id);return`<p class="sm">✦ <b>${esc(t[1])}</b> — ${esc(t[2])}</p>`;}).join('')}`:''}
  ${l.inh.lines.length?`<h3>Po przodku</h3>${l.inh.lines.map(x=>`<p class="xs">• ${esc(x)}</p>`).join('')}`:''}
- ${!l.bat?'<p class="xs mut">Łuk i Ciało na najwyższym poziomie dopiero po pierwszej bitwie.</p>':''}</div>`;}
+ ${!l.bat?'<p class="xs mut">Łuk i Ciało powyżej poziomu 3 dopiero po pierwszej bitwie, poziom 5 od 1277.</p>':yearOf(r.s)<1277?'<p class="xs mut">Łuk i Ciało poziom 5 od 1277.</p>':''}</div>`;}
 function ancSkillsHTML(r){const U=lvAnc(r);if(!U)return'';
  return`<h3>Co ${ancF(r)?'umiała':'umiał'} ${esc(r.leg.boh)}</h3><p class="xs">${SK.map(k=>`${SK_I[k]} ${SK_N[k]} ${dots(Math.min(5,U[k]||0))}`).join('<br>')}</p>${(U.cechy||[]).length?`<p class="xs acc">Cechy: ${(U.cechy||[]).map(id=>{return esc(G1TR[id]||(lvTrait(id)||[0,id])[1]);}).join(', ')}</p>`:''}<p class="xs mut">W 1221 ${esc(r.leg.boh)} ${ancF(r)?'miała':'miał'} 54 lata. Od tego, co ${ancF(r)?'umiała':'umiał'}, zależy los rodu pod Uji.</p>`;}
-function eveCard(r){ensureLv(r);const o=lvEveOpts(r);if(o.length<2)return'';const E=EVE(r),cur=o.includes(r.lv.eve)?r.lv.eve:'sam';
+function eveCard(r){ensureLv(r);const o=lvEveOpts(r);if(o.length<2)return`<div class="card"><h2>🌙 Wieczory</h2><p class="xs mut">Za mało sił na naukę wieczorem (potrzeba 20). Odpoczywasz.</p></div>`;const E=EVE(r),cur=o.includes(r.lv.eve)?r.lv.eve:'rest';
  return`<div class="card"><h2>🌙 Wieczory</h2><p class="xs mut">Z kim spędzasz wieczory tej pory. Uczysz się od nich — i oni od ciebie.</p><div class="chips">${o.map(k=>`<button class="chip ${cur===k?'on':''}" data-a="eve" data-v="${k}">${esc(E[k].n)}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${esc(E[cur].s)}</p></div>`;}
 function viewLvl(){const r=G.run,sc=lvScene(r);if(!sc){_afterReportLv();return viewGame();}
  let h=`<div class="card"><div class="xs mut">CICHA CHWILA · ${seasonLabel(r.s)}</div><h2>${SK_I[sc.k]} ${esc(sc.t)}</h2><p>${esc(sc.d)}</p>${thought(sc.th)}`;

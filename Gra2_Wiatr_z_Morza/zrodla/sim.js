@@ -13,10 +13,10 @@ function goodPlan(r){r.policy=r.estate.unrest>60?'eco':'bal';
  const pre=(r.s>=5&&r.s<=6)||(r.s>=16&&r.s<=18);const need=r.s>=16?2.5:1;
  const tries=[];if(r.unl.boats&&r.boats<1&&r.s>=14)tries.push('boats');if(pre)tries.push('prov');if(pre||r.s>=3)tries.push('arrows','horses');if(r.men<X.menCap(r)&&r.rice>res+8)tries.push('men');
  for(let g=0;g<20;g++){let did=false;for(const k of tries){const tgt={men:X.menCap(r),horses:P,arrows:P,prov:Math.ceil(P*need),boats:1}[k];if(r[k]<tgt&&r.rice-({men:3,horses:5,arrows:1,prov:1,boats:8}[k])>=res&&X.buy(k,1))did=true;}if(!did)break;}}
-function eve(r,good){const o=X.lvEveOpts(r);if(!o.length)return;if(SPEC){r.lv.eve=SPEC_E[SPEC].find(x=>o.includes(x))||'sam';if(SPEC_F[SPEC])r.focus=SPEC_F[SPEC];return;}
- if(good){const pref=r.hero.sex==='f'?['szw','sp','sam']:['kotaro','gonza','sam'];r.lv.eve=pref.find(x=>o.includes(x));}else r.lv.eve=o[Math.floor(R()*o.length)];}
-let SPEC=null;const SPEC_E={luk:['kotaro','sam'],cialo:['kotaro','sam'],ziemia:['sp','gonza'],oko:['gonza','sam'],slowo:['szw','sp']},SPEC_F={luk:'train',cialo:'guard',ziemia:'estate',oko:'guard',slowo:'docs'};
-function badPlan(r){const pol=['eco','bal','exp'];if(R()<.3)r.policy=pol[Math.floor(R()*3)];r.focus=['guard','train','estate','docs'][Math.floor(R()*4)];
+function eve(r,good){const o=X.lvEveOpts(r);if(!o.length)return;if(SPEC){if(SPEC_F[SPEC])r.focus=SPEC_F[SPEC];if(r.hero.e<25)r.focus='rest';r.lv.eve=r.hero.e>=40?(SPEC_E[SPEC].find(x=>o.includes(x))||'rest'):'rest';return;}
+ if(good){if(r.hero.e<25)r.focus='rest';const pref=r.hero.sex==='f'?['szw','mentor']:['mentor','gonza'];r.lv.eve=r.hero.e>=45?(pref.find(x=>o.includes(x))||'rest'):'rest';}else r.lv.eve=o[Math.floor(R()*o.length)];}
+let SPEC=null;const SPEC_E={luk:['mentor'],cialo:['gonza'],ziemia:['gonza'],oko:['gonza','szw'],slowo:['szw','mentor']},SPEC_F={luk:'train',cialo:'guard',ziemia:'estate',oko:'guard',slowo:'docs'};
+function badPlan(r){const pol=['eco','bal','exp'];if(R()<.3)r.policy=pol[Math.floor(R()*3)];r.focus=['guard','train','estate','docs','rest'][Math.floor(R()*5)];
  if(r.unl.guard)r.guard=Math.floor(R()*(X.guardMax(r)+1));r.wallOn=R()<.6?1:0;
  if(r.unl.log)for(let i=0;i<3;i++){const k=['men','horses','arrows','prov','boats'][Math.floor(R()*5)];if(R()<.5)X.buy(k,1);}}
 function pickCh(chs,good,r){if(!good){const ok=chs.map((c,i)=>i).filter(i=>!chs[i].need||(typeof chs[i].need==='function'?chs[i].need(r):r.roz>=chs[i].need));return ok[Math.floor(R()*ok.length)];}

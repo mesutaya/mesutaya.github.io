@@ -49,7 +49,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     pg = ctx.new_page()
-    run(pg, 'syn_ROD1', "(c) => { G=blank(); newRun({sex:'m',code:%s}); save(); render(); const M=document.getElementById('main').innerText; return {interSkills:M.includes('Co umiał'), hint:M.includes('Łuk i Ciało przodka'), lvStart:G.run.lv.l, docs:G.run.docs}; }" % json.dumps(ROD1))
+    run(pg, 'syn_ROD1', "(c) => { G=blank(); newRun({sex:'m',code:%s}); save(); render(); const M=document.getElementById('main').innerText; const vis=[...document.querySelectorAll('#tabs button')].filter(b=>b.style.display!=='none').map(b=>b.dataset.v); return {tabsStart:vis, interSkills:/co umiał/i.test(M), hint:M.includes('Łuk i Ciało przodka'), lvStart:G.run.lv.l, docs:G.run.docs}; }" % json.dumps(ROD1))
     pg.close()
     pg = ctx.new_page()
     run(pg, 'corka', "() => { G=blank(); newRun({sex:'f'}); save(); render(); return {lvStart:G.run.lv.l}; }")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg = ctx.new_page(); pg.goto(URL)
     pg.evaluate("(s) => { localStorage.setItem('rod2_wiatr_v1', s); }", OLD)
     pg.reload(); pg.wait_for_timeout(300)
-    res['migracja'] = pg.evaluate("() => ({s:G.run.s, bxp:G.run.hero.bxp, lv:G.run.lv.l, xp:G.run.lv.xp, bow:G.run.hero.bow, phase:G.run.phase})")
+    res['migracja'] = pg.evaluate("() => { render(); const vis=[...document.querySelectorAll('#tabs button')].filter(b=>b.style.display!=='none').map(b=>b.dataset.v); return {s:G.run.s, e:G.run.hero.e, lv:G.run.lv.l, bow:G.run.hero.bow, phase:G.run.phase, tabs:vis, newCard:!!document.querySelector('.newt'), dots:document.querySelectorAll('#tabs button.new').length}; }")
     run(pg, 'stary_zapis', "() => { render(); return null; }")
     pg.close()
     # wymuszona scena cechy (Oko 3) + karta Wieczory na planie
@@ -78,5 +78,14 @@ with sync_playwright() as p:
     f['after'] = pg.evaluate("() => ({ph:G.run.phase, cechy:G.run.lv.cechy})")
     f['errors'] = errs
     res['cecha'] = f
+    pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(200)
+    res['zakladki'] = pg.evaluate("""() => { G=blank(); newRun({sex:'m'}); const out=[]; const vis=()=>[...document.querySelectorAll('#tabs button')].filter(b=>b.style.display!=='none').map(b=>b.dataset.v).join(',');
+      render(); out.push('inter:'+vis());
+      let g=0; while(g++<400 && G.run.s<10){ const r=G.run; render(); const M=document.getElementById('main');
+        if(r.phase==='plan'){ const nc=M.querySelector('.newt'); if(nc){ out.push('s'+r.s+' NOWE '+nc.querySelector('h3').innerText+' | '+vis()+' | kropki '+document.querySelectorAll('#tabs button.new').length+' | pasek '+document.getElementById('hd').innerText.replace(/\\s+/g,' ')); M.querySelector('[data-a=tabLater]').click(); continue; } M.querySelector('[data-a=exec]').click(); continue; }
+        if(r.phase==='intro'){ if(!r.steward) M.querySelector('[data-a=stew]').click(); else M.querySelector('[data-a=begin]').click(); continue; }
+        const el=M.querySelector('button.choice:not([disabled])')||M.querySelector('button.btn:not([disabled])'); if(!el) break; el.click(); }
+      return out; }""")
+    pg.close()
     b.close()
 print(json.dumps(res, ensure_ascii=False, indent=1))

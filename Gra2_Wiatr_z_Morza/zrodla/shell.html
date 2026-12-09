@@ -46,6 +46,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(24,20,17,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;padding:9px 2px 11px;color:var(--mut);font-size:11px;font-weight:600}
 nav button span{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--acc)}
+nav button{position:relative}nav button.new span::after{content:'';position:absolute;top:6px;margin-left:2px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.newt{border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#352d27;color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 textarea,input[type=text]{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}

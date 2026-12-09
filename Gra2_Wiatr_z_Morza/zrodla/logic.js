@@ -83,7 +83,7 @@ HIST[9].ch=[
 function petGo(r,pre){const pc=hasT(r,'droga')?3:6;if(r.rice<pc)return pre+'Brakuje ryżu na drogę. Zostajesz.';r.rice-=pc;r.pet={step:0,score:0,log:[]};r.hero.away=1;r.focus='estate';
  if(!r.jsSeen.includes('kyoto'))r.jsSeen.push('kyoto');return pre+'Ruszasz na wschód: dwa miesiące drogi przez Kioto do Kamakury. Posiadłość zostaje w rękach zarządcy. (−'+pc+' ryżu)';}
 function bestDeed(r){return r.deeds.slice().sort((a,b)=>b.val-a.val)[0]||null;}
-function petQs(r){const d=bestDeed(r);if(!d)return[];const mk=(q,a,pool)=>{const o=shuffle(pool.filter(x=>x!==a)).slice(0,hasT(r,'twarze')?2:3);o.push(a);return{q,a,o:shuffle(o)};};
+function petQs(r){const d=bestDeed(r);if(!d)return[];const mk=(q,a,pool)=>{const o=shuffle(pool.filter(x=>x!==a)).slice(0,lvPetOpts(r));o.push(a);return{q,a,o:shuffle(o)};};
  if(!r.pet.qs)r.pet.qs=[mk('Gdzie walczyłeś?',d.place,['Torikai-gata','Akasaka','Hakozaki','Imazu','Sawara']),mk('Kto jest twoim świadkiem?',d.wit||'—',[...new Set(WITNESSES.concat(['—',d.wit||'—']))]),mk('Który dowódca widział twój czyn?',d.cmd,['Shōni Kagesuke','Ōtomo Yoriyasu','Shimazu Hisatsune','Kikuchi Takefusa','Adachi Morimune'])];
  return r.pet.qs;}
 function petStep(){const r=G.run,p=r.pet;if(p.step===0)return{gate:1};const q=petQs(r);if(!q.length)return{none:1};if(p.step<=q.length)return{qa:q[p.step-1],n:p.step,of:q.length};return{done:1};}
@@ -97,7 +97,7 @@ function petChoose(v){const r=G.run,p=r.pet,st=petStep();let t='';
 function petEnd(r){const p=r.pet,d=bestDeed(r);let t;
  if(!d){t='Adachi Yasumori pyta: „Jaki czyn zgłaszasz?” Nie masz żadnego. Wracasz z pustymi rękami. '+fx(r,{l:-3});}
  else{p.luck=ri(5)-3;p.score+=Math.min(2,r.docs)+(r.rep>=50?1:0)+(d.rec&&!d.lie?1:0)+(alive(r,'szw')&&r.comp.szw.b>=2?1:0)-(d.lie?2:0)+lvPet(r)+p.luck;
-  if(p.score>=11){promote(r,3);r.estate.lvl+=1;r.horses+=1;r.items.push('Koń od Adachiego Yasumoriego');t=`Adachi Yasumori słucha do końca. „Twoje zasługi są prawdziwe.” Zostajesz jitō małej posiadłości i dostajesz konia z jego stajni. Jak Suenaga.`;}
+  if(p.score>=12){promote(r,3);r.estate.lvl+=1;r.horses+=1;r.items.push('Koń od Adachiego Yasumoriego');t=`Adachi Yasumori słucha do końca. „Twoje zasługi są prawdziwe.” Zostajesz jitō małej posiadłości i dostajesz konia z jego stajni. Jak Suenaga.`;}
   else if(p.score>=8){promote(r,1);r.rice+=6;r.zas+=8;r.rep=clamp(r.rep+3,0,100);r.items.includes('List pochwalny z Kamakury')||r.items.push('List pochwalny z Kamakury');t='Adachi potwierdza twoje zasługi pismem (zasługa +8, ryż +6). Na nadanie ziemi za mało dowodów — może po następnej wojnie.';}
   else t='Adachi przyjmuje petycję, ale dowody są słabe. „Wróć, gdy będziesz miał świadków i pisma.”';}
  p.res=t;chron(r,'Petycja w Kamakurze: '+t.split('.')[0]+'.');}
@@ -121,7 +121,7 @@ function advanceExp(r){
  if(!expStep())finishExp(r);else flushDeath(r);}
 function battle(r){const ex=r.ex,E=EXP[ex.id],fo=force(r,E.need),f=r.hero.sex==='f';ex.tier=2;if(ex.id==='B1')r.fl.foot=r.horses<P(r)?1:0;
  if(ex.skip){ex.earned=0;return'Nie walczyłeś tej nocy. Bez czynu nie ma zasługi.';}
- const sk=(f?r.hero.bow*.15+r.rep/50:r.hero.bow*.3)+lvBat(r);
+ const sk=(f?r.hero.bow*.1+r.rep/50:r.hero.bow*.2)+lvBat(r);
  let pw=fo.F*.7+ex.mod*.8+sk+ex.prep*.5+(ex.id!=="B1"&&r.wall>=3?1:0)+rr()*6-3.5;
  r.arrows=Math.max(0,r.arrows-Math.ceil(fo.p*.7));r.prov=Math.max(0,Math.round((r.prov-fo.p*E.need)*10)/10);
  if(rr()<ex.risk*.07*lvDeathMul(r)){ex.tier=3;if(!f){if(lvSave(r)){ex.earned=0;return'Strzała z trucizną przebija zbroję. Leżysz w gorączce trzy dni. Mnich mówi, że nie powinieneś żyć. Żyjesz.';}r.dead=1;return'Strzała z trucizną. Los dosięga i najlepszych.';}r.men=Math.max(0,r.men-1);ex.earned=0;return'Twój zastępca zginął w walce. Ród stracił wiernego człowieka.';}
@@ -134,7 +134,7 @@ function battle(r){const ex=r.ex,E=EXP[ex.id],fo=force(r,E.need),f=r.hero.sex===
  if(ex.earned)ex.deed={b:E.n,d:E.d,place:ex.place||{B2:'Shikanoshima',B3:'Takashima'}[ex.id],wit:typeof ex.wit==='string'?ex.wit:(rr()<.4?pick(WITNESSES):null),cmd:ex.id==='B1'?'Shōni Kagesuke':'Adachi Morimune',val:ex.earned,rec:0,doc:0};
  return t;}
 function meritChoice(r,i){const e=r.ex.earned,d=r.ex.deed;let t;
- if(i===0){r.stats.honest++;if(d.wit){t=`Spisują twój raport (gunchūjō). Świadek ${d.wit} potwierdza każde słowo. `+fx(r,{z:e,l:3});}else{t='Nikt nie widział twojego czynu. Spisano połowę. '+fx(r,{z:Math.round(e/2)});}}
+ if(i===0){r.stats.honest++;if(d.wit){t=`Spisują twój raport (gunchūjō). Świadek ${d.wit} potwierdza każde słowo. `+fx(r,{z:e,l:3});}else{{const hm=lvMeritHalf(r);t=(hm>.5?'Nikt nie widział twojego czynu, ale opisujesz go tak dokładnie — miejsce, godzinę, chorągwie — że pisarz spisuje większą część. ':'Nikt nie widział twojego czynu. Spisano połowę. ')+fx(r,{z:Math.round(e*hm)});}}}
  else if(i===1){r.stats.lies++;d.lie=1;if(rr()<.45)later(r,1,{l:-15,z:-12},'Świadek zaprzeczył twojemu raportowi.');t='Spisano więcej, niż było. '+fx(r,{z:e+8});}
  else{d.wit=d.wit||pick(WITNESSES);t=`Wpisujesz do raportu także towarzysza, ${d.wit}. On poświadczy twój czyn. `+fx(r,{z:Math.round(e*.7),l:6,w:1});}
  d.rec=1;r.deeds.push(d);
@@ -180,7 +180,7 @@ function evVars(){const r=G.run;return{nb:r.nbs[0],nb2:r.nbs[1],monk:r.monk,ment
 function evChoose(v){const r=G.run,c=EV[r.ev.k].ch[+v];if(c.need&&r.roz<c.need)return false;let t=c.f(r,evVars());if(c.p!=null)t+=`\n\nZasada: ${PR[c.p][0]}.`;r.evRes=t;r.phase='evres';return true;}
 function endSeason(){const r=G.run;if(checkEnd())return;if(r.s>=LAST_S)return finale(r);r.s++;startSeason();}
 function checkEnd(){const r=G.run;if(r.phase==='end')return true;if(r.dead)return end(false,T(r,'Zginąłeś w bitwie.','Zginęłaś w bitwie.'));if(r.rep<=0)return end(false,'Shōni zgłosił cię do Kamakury jako nierzetelnego. Ród traci status gokenina.');return false;}
-const ZAS2=29; // v4: 27→29, bo umiejętności dodają siły (balans jak przed v4)
+const ZAS2=30; // v4.1: 27→30, bo umiejętności dodają siły (balans jak przed v4)
 function finale(r){const rec=r.deeds.filter(d=>d.rec);let ep='';
  if(r.hero.rank<3&&r.zas>=70&&r.rep>=55&&rec.some(d=>d.b!==EXP.B1.n)){promote(r,3);r.estate.lvl+=1;ep='Epilog 1286: Kamakura rozdziela ziemie w Kiusiu. Dostajesz nadanie i tytuł jitō.';}
  else if(r.hero.rank<2&&r.zas>=ZAS2&&r.rep>=28){promote(r,2);ep='Kamakura potwierdza zasługi listem i małą nagrodą.';}
