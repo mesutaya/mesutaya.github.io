@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#14110f">
 <link rel="icon" href="data:,">
 <title>Wiatr z Morza — RÓD, Gra 2 (1268–1281)</title>
+<meta name="claude:search" content="Historyczna gra strategiczna na telefon: prowadzisz drobny ród wojowników na Kiusiu podczas najazdów mongolskich 1268–1281. Planujesz zaopatrzenie, straż i petycje, rozwijasz pięć umiejętności bohatera i rozwiązujesz tajemnicę zdrady. Ciemny, pionowy interfejs z mapami i ilustracjami. Gra fabularna i zarządcza w duchu gier decyzyjnych.">
 <style>
 :root{--bg:#14110f;--card:#1e1a17;--card2:#29231f;--line:#3a322b;--tx:#eee6d8;--mut:#a39a8c;--acc:#c9a227;--good:#7aa36a;--bad:#d0654d;--blue:#6b8fb3;--vio:#b5523b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -184,9 +185,9 @@ const JSITES={
 
 /* -------- PRZERYWNIK 1221 -------- */
 const INTER=[
- {l:'Pierwsi przez wezbraną rzekę Uji',s:'Wielka nagroda albo wielkie straty',f:(r,L)=>{const ok=(L&&L.ranga>=3)||rr()<.6;if(ok){r.estate.lvl=3;r.men=2;r.rep+=5;r.items.push('Grot spod Uji (1221)');return'Twój pradziad przebył rzekę przy pierwszych sztandarach. Nagroda: większy udział ziemi w Higo.';}r.estate.lvl=2;r.men=1;return'Rzeka porwała ludzi i konie. Ród dostał tylko mały udział ziemi w Higo.';}},
- {l:'Prowadź tabory i konie armii',s:'Logistyka: konie, strzały, doświadczenie',g:1,f:r=>{r.estate.lvl=2;r.men=3;r.horses+=2;r.arrows+=3;r.roz+=1;return'Wojsko szło szybko, bo miało co jeść. Wodzowie zapamiętali twój ród. Mały udział ziemi w Higo i dobre konie.';}},
- {l:'Zostań przy ziemi, wyślij zastępcę',s:'Bezpiecznie, zapasy zamiast chwały',f:r=>{r.estate.lvl=2;r.men=2;r.rice+=8;r.rep-=5;return'Zastępca walczył uczciwie. Ród dostał mały udział ziemi w Higo, ale w Kamakurze mało kto zna wasze imię.';}}];
+ {l:'Pierwsi przez wezbraną rzekę Uji',s:'Wielka nagroda albo wielkie straty',u:U=>U.luk>=4||U.cialo>=4?'Łuk i Ciało przodka: większa szansa':'',f:(r,L)=>{const U=lvAnc(r),hu=!!(U&&(U.luk>=4||U.cialo>=4));const ok=(L&&L.ranga>=3)||rr()<.6+(hu?.25:0);if(ok){r.estate.lvl=3;r.men=2;r.rep+=5;r.items.push('Grot spod Uji (1221)');return'Twój pradziad przebył rzekę przy pierwszych sztandarach.'+(hu?(ancF(r)?` Prowadził go syn ${L.boh}. Matka nauczyła go łuku i dała mu swoją cięciwę.`:` ${L.boh} miał pięćdziesiąt cztery lata. Młodsi trzymali się jego strzemienia.`):'')+' Nagroda: większy udział ziemi w Higo.';}r.estate.lvl=2;r.men=1;return'Rzeka porwała ludzi i konie. Ród dostał tylko mały udział ziemi w Higo.';}},
+ {l:'Prowadź tabory i konie armii',s:'Logistyka: konie, strzały, doświadczenie',u:U=>U.ziemia>=3||U.slowo>=3?'Ziemia i Słowo przodka: więcej ryżu':'',g:1,f:r=>{const U=lvAnc(r),hu=!!(U&&(U.ziemia>=3||U.slowo>=3));r.estate.lvl=2;r.men=3;r.horses+=2;r.arrows+=3;r.roz+=1;if(hu)r.rice+=3;return'Wojsko szło szybko, bo miało co jeść.'+(hu?(ancF(r)?` Pradziad liczył tak, jak nauczyła go matka, ${r.leg.boh}: ile je człowiek i ile dźwiga koń.`:` ${r.leg.boh} wiedział, ile je człowiek i ile dźwiga koń — liczył to od dziecka na polu w Sagami.`)+' Z taborów zostało jeszcze ziarno dla rodu (ryż +3).':'')+' Wodzowie zapamiętali twój ród. Mały udział ziemi w Higo i dobre konie.';}},
+ {l:'Zostań przy ziemi, wyślij zastępcę',s:'Bezpiecznie, zapasy zamiast chwały',u:U=>U.slowo>=4?'Słowo przodka: bez utraty imienia':'',f:r=>{const U=lvAnc(r),hu=!!(U&&U.slowo>=4);r.estate.lvl=2;r.men=2;r.rice+=8;if(!hu)r.rep-=5;return'Zastępca walczył uczciwie. Ród dostał mały udział ziemi w Higo'+(hu?`. ${ancF(r)?'Prababka':'Pradziad'} ${r.leg.boh} ${ancF(r)?'pisała':'pisał'} do Kamakury o każdym kroku zastępcy, z datami i świadkami — wasze imię nie zginęło.`:', ale w Kamakurze mało kto zna wasze imię.');}}];
 
 /* -------- KRONIKA (indeks = tura) -------- */
 const HIST={
@@ -250,7 +251,7 @@ const EXP={
    th:r=>'„Ma ręce rybaka. Albo wioślarza. Albo kogoś, kto ma matkę.”',ch:[
    {l:'Oddaj go dowódcy — mówi, że jest z Song',s:'Ludzi z Song oszczędzano',g:1,f:r=>{r.ex.mod+=.5;r.rep=clamp(r.rep+1,0,100);return'Pisarz dowódcy notuje: jeniec z południowych Chin. Ludzi Song oszczędza się — kupcy z Hakaty ich znają. (reputacja +1)';}},
    {l:'Weź głowę — dowódca liczy głowy',s:'Zasługa',f:r=>{r.ex.mod+=1;return'Szybko. Pisarz zapisze głowę. Ty zapamiętasz twarz.';}},
-   {l:'Puść go w stronę skał',s:'Litość wbrew rozkazowi',f:r=>{r.fl.mercy=1;r.ex.mod-=.5;r.roz+=1;return'Pokazujesz mu skały na północy. Biegnie, potyka się, nie ogląda. Nikt nic nie widział. Chyba. (rozwaga +1)';}}]},
+   {l:'Puść go w stronę skał',s:r=>r.my&&r.my.ch>=7?'Twoje serce milczy':'Litość wbrew rozkazowi',need:r=>!(r.my&&r.my.ch>=7),f:r=>{r.fl.mercy=1;r.ex.mod-=.5;r.roz+=1;return'Pokazujesz mu skały na północy. Biegnie, potyka się, nie ogląda. Nikt nic nie widział. Chyba. (rozwaga +1)';}}]},
   {battle:1},{merit:1}],risk:.2}
 };
 
@@ -344,7 +345,7 @@ const menCap=r=>2+Math.floor(r.estate.lvl*1.5);
 const guardQ=r=>r.unl.guard?1+(r.estate.lvl>=3?1:0)+(r.s>=11?1:0):0;
 const wallTurn=r=>r.s>=11&&r.s<=13;
 const guardMax=r=>Math.max(0,r.men-(wallTurn(r)&&r.wallOn?1:0));
-function income(r,avg){const sz=szOf(r.s),st=r.steward||STEWARDS[0];let v=r.estate.lvl*3*POLICY[r.policy].m*st.m*[1,1,1.6,.6][sz];if(r.estate.unrest>=70)v*=.5;if(r.focus==='estate'&&!r.hero.away)v*=1.2;return avg?v:v*(.85+rr()*.3);}
+function income(r,avg){const sz=szOf(r.s),st=r.steward||STEWARDS[0];let v=r.estate.lvl*3*POLICY[r.policy].m*st.m*[1,1,1.6,.6][sz];if(r.estate.unrest>=70)v*=.5;if(r.focus==='estate'&&!r.hero.away)v*=1.2;v*=lvInc(r,sz);return avg?v:v*(.85+rr()*.3);}
 function upkeep(r){return r.men*UPK.men+r.horses*UPK.horses;}
 function force(r,need){const p=P(r),riders=Math.min(r.horses,p),ar=Math.min(1,r.arrows/p),pv=Math.min(1,r.prov/(p*(need||1)));return{p,riders,ar,pv,F:(riders*1.4+(p-riders)*.6)*(.45+.55*ar)*(.55+.45*pv)};}
 function canBuy(r,k){if(k==='men')return r.men<menCap(r);if(k==='horses')return r.horses<P(r);if(k==='arrows')return r.arrows<3*P(r);if(k==='boats')return r.unl.boats&&r.boats<2;return r.prov<4*P(r);}
@@ -378,23 +379,23 @@ HIST[9].ch=[
  {l:'Sprzedaj konie i siodła, jedź do Kamakury',s:'Konie → ryż na drogę (jak Suenaga)',g:1,p:9,f:r=>{r.rice+=r.horses*4;const h=r.horses;r.horses=0;return petGo(r,`Sprzedajesz ${h} koni. `);}},
  {l:'Jedź do Kamakury za ryż ze spichrza',s:'Podróż kosztuje 6 ryżu',need:r=>r.rice>=6,f:r=>petGo(r,'')},
  {l:'Napisz list do Shōniego i czekaj',s:'Bez kosztów, mała szansa',f:r=>{if(r.zas>=30&&r.docs>=2&&rr()<.35){promote(r,2);r.rice+=4;return'Shōni przesłał twój list dalej. Kamakura przysyła pochwałę i nagrodę. '+fx(r,{r:0});}return'Odpowiedzi nie ma.';}}];
-function petGo(r,pre){if(r.rice<6)return pre+'Brakuje ryżu na drogę. Zostajesz.';r.rice-=6;r.pet={step:0,score:0,log:[]};r.hero.away=1;r.focus='estate';
- if(!r.jsSeen.includes('kyoto'))r.jsSeen.push('kyoto');return pre+'Ruszasz na wschód: dwa miesiące drogi przez Kioto do Kamakury. Posiadłość zostaje w rękach zarządcy. (−6 ryżu)';}
+function petGo(r,pre){const pc=hasT(r,'droga')?3:6;if(r.rice<pc)return pre+'Brakuje ryżu na drogę. Zostajesz.';r.rice-=pc;r.pet={step:0,score:0,log:[]};r.hero.away=1;r.focus='estate';
+ if(!r.jsSeen.includes('kyoto'))r.jsSeen.push('kyoto');return pre+'Ruszasz na wschód: dwa miesiące drogi przez Kioto do Kamakury. Posiadłość zostaje w rękach zarządcy. (−'+pc+' ryżu)';}
 function bestDeed(r){return r.deeds.slice().sort((a,b)=>b.val-a.val)[0]||null;}
-function petQs(r){const d=bestDeed(r);if(!d)return[];const mk=(q,a,pool)=>{const o=shuffle(pool.filter(x=>x!==a)).slice(0,3);o.push(a);return{q,a,o:shuffle(o)};};
+function petQs(r){const d=bestDeed(r);if(!d)return[];const mk=(q,a,pool)=>{const o=shuffle(pool.filter(x=>x!==a)).slice(0,hasT(r,'twarze')?2:3);o.push(a);return{q,a,o:shuffle(o)};};
  if(!r.pet.qs)r.pet.qs=[mk('Gdzie walczyłeś?',d.place,['Torikai-gata','Akasaka','Hakozaki','Imazu','Sawara']),mk('Kto jest twoim świadkiem?',d.wit||'—',[...new Set(WITNESSES.concat(['—',d.wit||'—']))]),mk('Który dowódca widział twój czyn?',d.cmd,['Shōni Kagesuke','Ōtomo Yoriyasu','Shimazu Hisatsune','Kikuchi Takefusa','Adachi Morimune'])];
  return r.pet.qs;}
 function petStep(){const r=G.run,p=r.pet;if(p.step===0)return{gate:1};const q=petQs(r);if(!q.length)return{none:1};if(p.step<=q.length)return{qa:q[p.step-1],n:p.step,of:q.length};return{done:1};}
 function petChoose(v){const r=G.run,p=r.pet,st=petStep();let t='';
- if(st.gate){if(v===0){const w=r.roz>=1;if(w)r.roz--;p.score+=w?2:1;t=(w?'':'Brak ci cierpliwości, ale próbujesz. ')+'Dzień po dniu czekasz u bramy Adachiego Yasumoriego. Sekretarze zaczynają cię rozpoznawać.';}
+ if(st.gate){if(v===0){const tg=lvTough(r),w=tg||r.roz>=1;if(w&&!tg)r.roz--;p.score+=w?2:1;t=(tg?'Ulewa, zimno, sen na macie pod murem — wytrzymujesz. ':w?'':'Brak ci cierpliwości, ale próbujesz. ')+'Dzień po dniu czekasz u bramy Adachiego Yasumoriego. Sekretarze zaczynają cię rozpoznawać.';}
   else if(v===1){r.rice=Math.max(0,r.rice-4);if(rr()<.5){p.score+=1;t='Sekretarz bierze podarunek i wpisuje cię na listę.';}else{p.score-=1;t='Sekretarz odsyła podarunek z pogardą. '+fx(r,{l:-6});}}
-  else{if(r.leg&&r.leg.ranga>=3){p.score+=2;t=`Stary ród z Sagami pamięta ${r.leg.boh}. Dostajesz list polecający.`;}else t='Nikt w Kamakurze nie zna twojego rodu.';}
+  else{if(r.leg&&r.leg.ranga>=3){p.score+=2;t=`Stary ród z Sagami pamięta ${r.leg.boh}. Dostajesz list polecający.`;}else if(ancHas(r,'glos')){p.score+=2;t=`W Kamakurze żyje jeszcze ród, przed którym ${r.leg.boh} kiedyś ${ancF(r)?'mówiła':'mówił'}. Dostajesz list polecający.`;}else if(lvOf(r,'slowo')>=4){p.score+=2;t='Piszesz sam do krewnych z Sagami: krótko, z datami i imionami. Odpowiadają listem polecającym.';}else t='Nikt w Kamakurze nie zna twojego rodu.';}
   p.step++;if(!petQs(r).length){p.step=99;}}
  else if(st.qa){if(v===st.qa.a){p.score+=2;t='Adachi kiwa głową.';}else t=`Adachi marszczy brwi. (poprawnie: ${st.qa.a})`;p.step++;}
  p.log.push(t);p.last=t;if(petStep().done||p.step>=99)petEnd(r);return t;}
 function petEnd(r){const p=r.pet,d=bestDeed(r);let t;
  if(!d){t='Adachi Yasumori pyta: „Jaki czyn zgłaszasz?” Nie masz żadnego. Wracasz z pustymi rękami. '+fx(r,{l:-3});}
- else{p.luck=ri(5)-3;p.score+=Math.min(2,r.docs)+(r.rep>=50?1:0)+(d.rec&&!d.lie?1:0)+(alive(r,'szw')&&r.comp.szw.b>=2?1:0)-(d.lie?2:0)+p.luck;
+ else{p.luck=ri(5)-3;p.score+=Math.min(2,r.docs)+(r.rep>=50?1:0)+(d.rec&&!d.lie?1:0)+(alive(r,'szw')&&r.comp.szw.b>=2?1:0)-(d.lie?2:0)+lvPet(r)+p.luck;
   if(p.score>=11){promote(r,3);r.estate.lvl+=1;r.horses+=1;r.items.push('Koń od Adachiego Yasumoriego');t=`Adachi Yasumori słucha do końca. „Twoje zasługi są prawdziwe.” Zostajesz jitō małej posiadłości i dostajesz konia z jego stajni. Jak Suenaga.`;}
   else if(p.score>=8){promote(r,1);r.rice+=6;r.zas+=8;r.rep=clamp(r.rep+3,0,100);r.items.includes('List pochwalny z Kamakury')||r.items.push('List pochwalny z Kamakury');t='Adachi potwierdza twoje zasługi pismem (zasługa +8, ryż +6). Na nadanie ziemi za mało dowodów — może po następnej wojnie.';}
   else t='Adachi przyjmuje petycję, ale dowody są słabe. „Wróć, gdy będziesz miał świadków i pisma.”';}
@@ -407,7 +408,7 @@ function expStep(){const r=G.run;return EXP[r.ex.id].steps[r.ex.step];}
 function expChoose(i){const r=G.run,st=expStep();let t='';const k=r.ex.id+'.'+r.ex.step;
  if(st.merit)t=meritChoice(r,i);
  else if(i==='t'&&st.hes){r.fl.hes++;t=st.hes.f(r);recPath(r,k,'h');}
- else{const c=st.ch[i];recPath(r,k,i);if(st.place)r.ex.place=c.v;t=c.f(r)||'';if(c.p!=null)t+=(t?' ':'')+`Zasada: ${PR[c.p][0]}.`;}
+ else{const c=st.ch[i];if(c.need&&!c.need(r))return;recPath(r,k,i);if(st.place)r.ex.place=c.v;t=c.f(r)||'';if(c.p!=null)t+=(t?' ':'')+`Zasada: ${PR[c.p][0]}.`;}
  r.ex.log.push(t);r.ex.step++;r.ex.last=t;advanceExp(r);}
 function advanceExp(r){
  for(let g=0;g<20;g++){const st=expStep();if(!st)break;
@@ -419,22 +420,25 @@ function advanceExp(r){
  if(!expStep())finishExp(r);else flushDeath(r);}
 function battle(r){const ex=r.ex,E=EXP[ex.id],fo=force(r,E.need),f=r.hero.sex==='f';ex.tier=2;if(ex.id==='B1')r.fl.foot=r.horses<P(r)?1:0;
  if(ex.skip){ex.earned=0;return'Nie walczyłeś tej nocy. Bez czynu nie ma zasługi.';}
- const sk=f?r.hero.bow*.4+r.rep/50:r.hero.bow*.6;
+ const sk=(f?r.hero.bow*.15+r.rep/50:r.hero.bow*.3)+lvBat(r);
  let pw=fo.F*.7+ex.mod*.8+sk+ex.prep*.5+(ex.id!=="B1"&&r.wall>=3?1:0)+rr()*6-3.5;
  r.arrows=Math.max(0,r.arrows-Math.ceil(fo.p*.7));r.prov=Math.max(0,Math.round((r.prov-fo.p*E.need)*10)/10);
- if(rr()<ex.risk*.07){ex.tier=3;if(!f){r.dead=1;return'Strzała z trucizną. Los dosięga i najlepszych.';}r.men=Math.max(0,r.men-1);ex.earned=0;return'Twój zastępca zginął w walce. Ród stracił wiernego człowieka.';}
+ if(rr()<ex.risk*.07*lvDeathMul(r)){ex.tier=3;if(!f){if(lvSave(r)){ex.earned=0;return'Strzała z trucizną przebija zbroję. Leżysz w gorączce trzy dni. Mnich mówi, że nie powinieneś żyć. Żyjesz.';}r.dead=1;return'Strzała z trucizną. Los dosięga i najlepszych.';}r.men=Math.max(0,r.men-1);ex.earned=0;return'Twój zastępca zginął w walce. Ród stracił wiernego człowieka.';}
  let t;
  if(pw>=7){ex.tier=0;ex.earned=26;r.hero.bxp+=4;t=T(r,'Twoje strzały trafiają, a twoi ludzie trzymają szyk. Wróg cofa się do łodzi. Wszyscy to widzieli.','Twój zastępca i ludzie walczą jak jeden. Dzięki twoim zapasom nikt nie odpadł z sił.');}
  else if(pw>=4.6){ex.tier=1;ex.earned=13;r.hero.bxp+=3;t=T(r,'Trzymasz się z ludźmi, trafiasz kilku wrogów. Porządna walka.','Oddział walczył porządnie i wrócił w komplecie.');}
  else if(pw>=2.4){ex.tier=2;ex.earned=4;r.hero.bxp+=2;if(r.horses>0&&rr()<.5){r.horses--;t='Twój koń pada od strzały. Niewiele zdziałałeś.';}else t='Przeżyłeś zamęt, ale niewiele zdziałałeś.';}
- else{ex.tier=3;ex.earned=0;if(!f&&rr()<ex.risk*.3){r.dead=1;return'Wpadasz między wrogów. To koniec drogi.';}r.men=Math.max(0,r.men-1);if(r.horses>0)r.horses--;t='Klęska oddziału: tracisz człowieka i konia.';}
+ else{ex.tier=3;ex.earned=0;if(!f&&rr()<ex.risk*.3*lvDeathMul(r)){if(lvSave(r)){r.men=Math.max(0,r.men-1);return'Wpadasz między wrogów. Ktoś ciągnie cię za pas z dala od tarcz. Wstajesz. Nie wiesz jak.';}r.dead=1;return'Wpadasz między wrogów. To koniec drogi.';}r.men=Math.max(0,r.men-1);if(r.horses>0)r.horses--;t='Klęska oddziału: tracisz człowieka i konia.';}
+ if(ex.earned&&hasT(r,'siodlo')&&r.horses>0)ex.earned+=3;
  if(ex.earned)ex.deed={b:E.n,d:E.d,place:ex.place||{B2:'Shikanoshima',B3:'Takashima'}[ex.id],wit:typeof ex.wit==='string'?ex.wit:(rr()<.4?pick(WITNESSES):null),cmd:ex.id==='B1'?'Shōni Kagesuke':'Adachi Morimune',val:ex.earned,rec:0,doc:0};
- r.hero.bow=Math.min(5,Math.max(r.hero.bow,Math.floor(r.hero.bxp/6)));return t;}
+ return t;}
 function meritChoice(r,i){const e=r.ex.earned,d=r.ex.deed;let t;
  if(i===0){r.stats.honest++;if(d.wit){t=`Spisują twój raport (gunchūjō). Świadek ${d.wit} potwierdza każde słowo. `+fx(r,{z:e,l:3});}else{t='Nikt nie widział twojego czynu. Spisano połowę. '+fx(r,{z:Math.round(e/2)});}}
  else if(i===1){r.stats.lies++;d.lie=1;if(rr()<.45)later(r,1,{l:-15,z:-12},'Świadek zaprzeczył twojemu raportowi.');t='Spisano więcej, niż było. '+fx(r,{z:e+8});}
  else{d.wit=d.wit||pick(WITNESSES);t=`Wpisujesz do raportu także towarzysza, ${d.wit}. On poświadczy twój czyn. `+fx(r,{z:Math.round(e*.7),l:6,w:1});}
  d.rec=1;r.deeds.push(d);
+ if(hasT(r,'pismo')&&!d.doc){d.doc=1;r.docs++;t+=' Od razu spisujesz potwierdzenie.';}
+ if(hasT(r,'opowiesc')&&!r.lv.opow){r.lv.opow=1;r.zas+=3;t+=' Opowiadasz tak, że pisarz dopisuje linijkę (zasługa +3).';}
  const it={B1:'Strzała mongolska spod Hakaty',B2:'Wiosło z nocnego wypadu',B3:'Żelazna kula tetsuhau z Takashimy'}[r.ex.id];
  if(e>=11&&!r.items.includes(it)){r.items.push(it);t+=` Pamiątka rodowa: ${it}.`;}
  t+=`\n\nZapis czynu: ${d.place}, ${d.d}, świadek: ${d.wit||'brak'}, dowódca: ${d.cmd}. Zapamiętaj — albo zbierz pisma.`;
@@ -442,25 +446,26 @@ function meritChoice(r,i){const e=r.ex.earned,d=r.ex.deed;let t;
 function finishExp(r){closeChapter(r);chron(r,`Bitwa: ${EXP[r.ex.id].n}. Zasługa: ${r.zas}.`);execSeason();r.hero.away=0;}
 
 /* ---------- wykonanie tury ---------- */
-function forecast(){const r=G.run;return{inc:income(r,1),up:upkeep(r),q:guardQ(r),sent:Math.min(r.guard,guardMax(r))+(r.focus==='guard'&&!r.hero.away?2:0),fo:force(r,1)};}
+function forecast(){const r=G.run;return{inc:income(r,1),up:upkeep(r),q:guardQ(r),sent:Math.min(r.guard,guardMax(r))+(r.focus==='guard'&&!r.hero.away?2:0)+lvGuard(r),fo:force(r,1)};}
 function execSeason(){const r=G.run,sz=szOf(r.s),lines=[],errs=[],st=r.steward||STEWARDS[0],away=r.hero.away;
  let inc=income(r);
- if(st.th&&rr()<st.th*(r.policy==='exp'?1.5:1)){const x=Math.round(inc*.25*10)/10;inc-=x;r.stolen+=x;}
+ if(st.th&&rr()<st.th*(r.policy==='exp'?1.5:1)*lvTheft(r)){const x=Math.round(inc*.25*10)/10;inc-=x;r.stolen+=x;}
  inc=Math.round(inc*10)/10;r.rice+=inc;lines.push(`🌾 Posiadłość (zarządca ${st.n}, ${POLICY[r.policy].n.toLowerCase()}): +${inc} ryżu${sz===2?' — żniwa':''}.`);
  if(r.focus==='estate'&&!away&&r.stolen>0){lines.push(`🔎 Objazd: zarządca zatrzymał ${r.stolen.toFixed(1)} ryżu. Oddaje i obiecuje poprawę.`);r.rice+=r.stolen;r.stolen=0;st.th*=.3;}
- const u0=r.estate.unrest;r.estate.unrest=clamp(u0+POLICY[r.policy].u+(r.focus==='estate'&&!away?-15:0)+ri(5)-2,0,100);
+ const u0=r.estate.unrest;r.estate.unrest=clamp(u0+POLICY[r.policy].u+(r.focus==='estate'&&!away?-15:0)+lvUnrest(r)+ri(5)-2,0,100);
  if(r.estate.unrest>=70)lines.push('🔥 Wieś się burzy: chłopi uciekają z pól (dochód −50%, dopóki niepokój ≥70).');
+ if(hasT(r,'gospodarz')&&r.estate.unrest<50)r.estate.lvl=Math.min(5,Math.round((r.estate.lvl+.05)*100)/100);
  if(POLICY[r.policy].g&&r.estate.unrest<50)r.estate.lvl=Math.min(5,Math.round((r.estate.lvl+POLICY[r.policy].g)*100)/100);
  if(st.lr)st.m=Math.min(1.15,st.m+st.lr);
- if(r.unl.guard){const q=guardQ(r),sent=Math.min(r.guard,guardMax(r))+(r.focus==='guard'&&!away?2:0);
+ if(r.unl.guard){const q=guardQ(r),sent=Math.min(r.guard,guardMax(r))+(r.focus==='guard'&&!away?2:0)+lvGuard(r);
   if(sent>=q){r.rep=clamp(r.rep+2,0,100);r.stats.gOk++;lines.push(`⛩ Straż na wybrzeżu: ${sent}/${q} — dowódca zadowolony (reputacja +2).`);}
   else{const p=1+2*(q-sent);r.rep=clamp(r.rep-p,0,100);r.stats.gMiss++;lines.push(`⛩ Straż: ${sent}/${q} — za mało (reputacja −${p}).`);errs.push('Za mało ludzi na straży.');}}
  if(wallTurn(r)){if(r.wallOn&&r.rice>=3&&r.men>=1){r.rice-=3;r.wall++;r.rep=clamp(r.rep+2,0,100);lines.push(`🧱 Mur: twój odcinek rośnie (${r.wall}/3, −3 ryżu, reputacja +2).`);}
   else{r.rep=clamp(r.rep-3,0,100);lines.push('🧱 Mur: twój odcinek stoi w miejscu (reputacja −3).');errs.push('Odcinek muru nie postąpił.');}}
- if(!away){if(r.focus==='train'){r.hero.bxp+=3;const nb=Math.min(5,Math.floor(r.hero.bxp/6));lines.push(nb>r.hero.bow?`🏹 ${skillName(r)}: poziom ${nb}.`:`🏹 Ćwiczenie: ${skillName(r)} ${r.hero.bxp}/${Math.min(30,(r.hero.bow+1)*6)}.`);r.hero.bow=Math.max(r.hero.bow,nb);}
+ if(!away){if(r.focus==='train'){r.hero.bxp+=3;lines.push(T(r,'🏹 Ćwiczysz z ludźmi łuk i jazdę. Postęp widać w zakładce Ród.','🧮 Liczysz z zastępcą zapasy i rozkazy. Postęp widać w zakładce Ród.'));}
   if(r.focus==='guard'&&r.unl.guard){r.zas+=1;r.rep=clamp(r.rep+1,0,100);lines.push('⭐ Dowódca widział cię na straży (zasługa +1).');}
   if(r.focus==='docs'){const d=r.deeds.find(x=>!x.doc);if(d){d.doc=1;r.docs++;lines.push(`📜 Masz pisemne potwierdzenie czynu (${d.place}). Zapis w zakładce Ród.`);}else if(r.docs<2){r.docs++;lines.push('📜 Zbierasz listy od krewnych i sąsiadów o służbie rodu.');}else lines.push('📜 Nie ma czego więcej spisywać.');}}
- const up=Math.round(upkeep(r)*10)/10;r.rice=Math.round((r.rice-up)*10)/10;r.prov=Math.floor(r.prov*.95*10)/10;
+ const up=Math.round(upkeep(r)*10)/10;r.rice=Math.round((r.rice-up)*10)/10;r.prov=Math.floor(r.prov*lvSpoil(r)*10)/10;
  lines.push(`🍚 Utrzymanie ludzi i koni: −${up}. Zostało ${r.rice}.`);
  if(r.rice<0){const lost=Math.min(r.men,Math.ceil(-r.rice/2));r.men-=lost;r.rice=0;if(lost){lines.push(`🚶 Brak ryżu: ${lost} ludzi odchodzi.`);errs.push('Zabrakło ryżu dla ludzi.');}r.guard=Math.min(r.guard,guardMax(r));}
  const due=r.queue.filter(q=>q.s<=r.s);r.queue=r.queue.filter(q=>q.s>r.s);due.forEach(q=>lines.push(`⏳ ${q.msg} ${fx(r,q.o)}`));
@@ -474,7 +479,7 @@ function evVars(){const r=G.run;return{nb:r.nbs[0],nb2:r.nbs[1],monk:r.monk,ment
 function evChoose(v){const r=G.run,c=EV[r.ev.k].ch[+v];if(c.need&&r.roz<c.need)return false;let t=c.f(r,evVars());if(c.p!=null)t+=`\n\nZasada: ${PR[c.p][0]}.`;r.evRes=t;r.phase='evres';return true;}
 function endSeason(){const r=G.run;if(checkEnd())return;if(r.s>=LAST_S)return finale(r);r.s++;startSeason();}
 function checkEnd(){const r=G.run;if(r.phase==='end')return true;if(r.dead)return end(false,T(r,'Zginąłeś w bitwie.','Zginęłaś w bitwie.'));if(r.rep<=0)return end(false,'Shōni zgłosił cię do Kamakury jako nierzetelnego. Ród traci status gokenina.');return false;}
-const ZAS2=27;
+const ZAS2=29; // v4: 27→29, bo umiejętności dodają siły (balans jak przed v4)
 function finale(r){const rec=r.deeds.filter(d=>d.rec);let ep='';
  if(r.hero.rank<3&&r.zas>=70&&r.rep>=55&&rec.some(d=>d.b!==EXP.B1.n)){promote(r,3);r.estate.lvl+=1;ep='Epilog 1286: Kamakura rozdziela ziemie w Kiusiu. Dostajesz nadanie i tytuł jitō.';}
  else if(r.hero.rank<2&&r.zas>=ZAS2&&r.rep>=28){promote(r,2);ep='Kamakura potwierdza zasługi listem i małą nagrodą.';}
@@ -492,7 +497,7 @@ function end(win,reason){const r=G.run;if(r.phase==='end')return true;const s=r.
  if(!win&&r.deeds.length&&r.hero.rank<2)L.push('Masz czyny, ale nikt w Kamakurze o nich nie wie. Prowadź w górę: petycja, świadkowie, pisma.');
  if(!L.length)L.push(win?'Czysta robota.':'Porażka to dane. Wróć silniejszy.');
  r.res={win,reason,score,lessons:L};r.phase='end';r.dq=[];if(r.comp)G.meta.mem={hero:r.hero.n,village:r.village,sex:r.hero.sex,lost:r.lost||[],comp:r.comp,fl:r.fl,sp:r.sp,anc:r.anc||[],what:(r.lost||[]).map(d=>({n:d.n,w:whatIf(r,d.who)}))};G.meta.wins+=win?1:0;return true;}
-function useRoz(k){const r=G.run;if(r.roz<2)return null;r.roz-=2;if(k==='calm')return'Stary mnich uspokaja wieś. '+fx(r,{u:-20});if(k==='drill')return'Ćwiczenia z mentorem. '+(r.hero.bxp+=4,'('+skillName(r)+' +4)');return'Mentor wstawia się za tobą u dowódcy. '+fx(r,{l:6});}
+function useRoz(k){const r=G.run;if(r.roz<2)return null;r.roz-=2;if(k==='calm')return'Stary mnich uspokaja wieś. '+fx(r,{u:-20});if(k==='drill')return'Ćwiczenia z mentorem. '+(r.hero.bxp+=4,'('+T(r,'łuk','rachunki')+' — postęp w zakładce Ród)');return'Mentor wstawia się za tobą u dowódcy. '+fx(r,{l:6});}
 
 /* ---------- dziedzictwo ROD2. ---------- */
 function legacy(r){const rel=v=>v>=70?'zaufanie':v>=45?'życzliwość':v>=20?'chłód':'niełaska';
@@ -505,11 +510,11 @@ function legacy(r){const rel=v=>v>=70?'zaufanie':v>=45?'życzliwość':v>=20?'ch
 /* ---------- zapis ---------- */
 const KEY='rod2_wiatr_v1',SKEY='rod2_wiatr_slots';
 function save(){try{localStorage.setItem(KEY,JSON.stringify(G));}catch(e){}}
-function loadAuto(){try{const s=localStorage.getItem(KEY);if(s){const g=JSON.parse(s);if(g&&g.meta){if(g.run)ensureImm(g.run);return g;}}}catch(e){}return blank();}
+function loadAuto(){try{const s=localStorage.getItem(KEY);if(s){const g=JSON.parse(s);if(g&&g.meta){if(g.run){ensureImm(g.run);ensureLv(g.run);}return g;}}}catch(e){}return blank();}
 function getSlots(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}');}catch(e){return{};}}
 function setSlots(s){try{localStorage.setItem(SKEY,JSON.stringify(s));return true;}catch(e){return false;}}
 function enc(o){return'WM1.'+b64e(o);}
-function dec(s){s=s.trim();if(!s.startsWith('WM1.'))throw 0;const g=b64d(s.slice(4));if(!g.meta)throw 0;if(g.run)ensureImm(g.run);return g;}
+function dec(s){s=s.trim();if(!s.startsWith('WM1.'))throw 0;const g=b64d(s.slice(4));if(!g.meta)throw 0;if(g.run){ensureImm(g.run);ensureLv(g.run);}return g;}
 function desc(g){if(!g.run)return`Sztab — ${g.meta.runs} partii, ${g.meta.wins} wygranych`;return`${g.run.hero.n} — ${seasonLabel(g.run.s)}`;}
 /* ---------- łamigłówki ---------- */
 const PZ={
@@ -631,18 +636,22 @@ function quietChoose(i){const r=G.run,q=quietFor(r),c=q.ch[i];if(c.need&&!c.need
 const qLabel=(c,r)=>r.hero.sex==='f'&&c.lf?c.lf:lbl(c.l,r);
 
 /* ---------- losy warunkowe (losowość ≤ 20%) ---------- */
-function kotaroRisk(r){const F=r.fl,b3=r.comp.kotaro.b>=3;if((F.front&&F.apart)||(F.foot&&(F.front||F.apart)))return b3?.6:.8;if(F.foot)return b3?.1:.2;if(F.front||F.apart)return .15;return .04;}
+function kotaroRisk(r){return kotaroRisk0(r)*lvKotMul(r);}
+function kotaroRisk0(r){const F=r.fl,b3=r.comp.kotaro.b>=3;if((F.front&&F.apart)||(F.foot&&(F.front||F.apart)))return b3?.6:.8;if(F.foot)return b3?.1:.2;if(F.front||F.apart)return .15;return .04;}
 function kotaroFate(r){const c=r.comp.kotaro;if(c.st!=='alive')return;const p=kotaroRisk(r),x=rr();
+ if(x<p&&lvCare(r)){c.st='hurt';r.hurt.push('kotaro');r.ex.fate=1;r.ex.log.push(T(r,'Kotarō leży w piasku i nie oddycha. Wynosisz go na plecach za tarcze. Po drodze zaczyna kaszleć. Żyje.','Kotarō wraca na noszach, prawie martwy. Siedzisz przy nim trzy noce. Czwartego dnia prosi o wodę.'));return;}
  if(x<p){addDeath(r,'kotaro',T(r,'Torikai-gata, 10/20 1274 — w pierwszym szeregu','Torikai-gata, 10/20 1274 — wieść od zastępcy'));r.ex.fate=2;return;}
  if(p>=.15&&x<p+.3){c.st='hurt';r.hurt.push('kotaro');r.ex.fate=1;r.ex.log.push('Kotarō ranny w ramię. Żyje. Woreczek matki ma przecięty, ale go nie zgubił.');return;}
  r.ex.fate=0;}
 function szwFate(r){const c=r.comp.szw;if(c.st!=='alive')return;const F=r.fl,x=rr();let p=0,h=.05;
  if(!F.shield){if(F.front){p=.8;h=.2;}else{p=0;h=.85;}}
+ if(x<p&&lvCare(r)){c.st='hurt';r.hurt.push('szw');r.ex.fate2=1;r.ex.log.push(`${SZW} dostał strzałę pod żebra. ${T(r,'Ciągniesz go za tarcze i przyciskasz ranę do zmroku.','Opatrujesz go sama w obozie, noc po nocy.')} Żyje.`);return;}
  if(x<p){addDeath(r,'szw',T(r,'Hakata, 10/20 1274 — bez osłony','Hakata, 10/20 1274 — wieść od zastępcy'));r.ex.fate2=2;
   const d=r.ex.deed;if(d&&d.wit===SZW+' (szwagier)'){d.wit=null;r.ex.log.push(`Twój jedyny świadek, ${SZW}, nie żyje. Martwy świadek nie zezna.`);}return;}
  if(x<p+h){c.st='hurt';r.hurt.push('szw');r.ex.fate2=1;r.ex.log.push(`${SZW} dostał strzałę w bok. Żyje.`);return;}r.ex.fate2=0;}
 function gonzaFate(r){const c=r.comp.gonza;if(c.st!=='alive')return;const F=r.fl;r.ex.fate=0;
  if(F.gonzaHome||r.ex.skip||r.ex.risk===0)return;const p=F.ownBoat?.04:(r.comp.gonza.b>=3?.6:.8),x=rr();
+ if(x<p&&lvCare(r)){c.st='hurt';r.hurt.push('gonza');r.ex.fate=1;r.ex.log.push(T(r,'Gonza znika pod wodą. Skaczesz za nim w ciemność. Wyciągasz go za włosy, już bez tchu. Na brzegu wypluwa pół zatoki.','Gonza wraca wyłowiony z morza, siny. Grzejesz go przy ogniu do rana. Przeżywa.'));return;}
  if(x<p){addDeath(r,'gonza',T(r,'Shikanoshima, noc 1281 — na przeładowanej łodzi','Shikanoshima, noc 1281 — wieść od zastępcy').replace(' — na przeładowanej łodzi',F.ownBoat?' — w łodzi rodu':' — na przeładowanej łodzi'));r.ex.fate=2;return;}
  if(p>=.15&&x<p+.2){c.st='hurt';r.hurt.push('gonza');r.ex.fate=1;r.ex.log.push('Gonza wpadł do morza. Wyciągnęliście go za chorągiew.');}}
 function kotaroSaves(r){if(!r.dead||r.ex.id!=='B1'||r.hero.sex!=='m')return;const c=r.comp.kotaro;if(c.b>=3&&c.st==='alive'&&rr()<.8){r.dead=0;r.fl.saved=1;c.st='hurt';r.hurt.push('kotaro');r.ex.log.push('Leżysz pod koniem. Ktoś ciągnie cię za pas po piasku, z dala od tarcz. To Kotarō. Ma krew na twarzy — nie swoją, mówi. Kłamie.');}}
@@ -725,6 +734,325 @@ function gapText(r){const k=r.comp&&alive(r,'kotaro'),g=r.comp&&alive(r,'gonza')
   18:`Wiosna 1281. Siedem lat od Hakaty.${k?' Kotarō ma dwadzieścia dwa lata, własnego konia i dwóch ludzi pod sobą. Woreczek matki nosi nadal.':''}${r.lost.length?` Na ołtarzu stoją tabliczki: ${r.lost.map(d=>d.n).join(', ')}.`:''}`};
  return y>=1&&M[r.s]?M[r.s]:null;}
 
+/* ================= TAJEMNICA „Dwie pieczęcie” + łuk „Serce” (Gra 2, v3) ================= */
+const RIVAL='Kashiwagi Morinao',SCRIBE='Tsuda no Sukemochi';
+const SUSP=['szw','zarz','skryba','konk'];
+const susN=(r,k)=>({szw:`${SZW} (szwagier)`,zarz:`${r.steward?r.steward.n:'zarządca'} (zarządca)`,skryba:`${SCRIBE} (pisarz w Dazaifu)`,konk:`${RIVAL} (konkurent)`})[k];
+const susS=(r,k)=>({szw:SZW,zarz:r.steward?r.steward.n:'zarządca',skryba:'pisarz Tsuda',konk:RIVAL})[k];
+const SEAL={
+ szw:r=>'Druga pieczęć jest rozmazana. Widać w niej zarys ptaka z długą szyją.',
+ zarz:r=>'Druga pieczęć jest krzywa, przybita w pośpiechu. Cynober ciemny, gęsty — taki, jakiego używa wiele domów w Higo. Twój też.',
+ skryba:r=>'Papier jest gładki i gruby, taki, jakiego używa urząd w Dazaifu. Drobny gokenin takiego nie kupuje.',
+ konk:r=>'Druga pieczęć ma okrągłe, miękkie brzegi. Jakby ktoś ją wyrzeźbił w drewnie, nie w kamieniu.'};
+const TRUE={
+ szw:[r=>`W karczmie w Hakacie widziano ${SZW} z Kashiwagim. Pili do rana i ani razu się nie zaśmiali.`,r=>`${SZW} nie przyjeżdża na Nowy Rok. ${r.sp.n} mówi, że jest chory. Jego żona mówi, że wyjechał do Kumamoto.`],
+ zarz:[r=>'Lichwiarz z Kumamoto przestał nachodzić twojego zarządcę. Dług zniknął w jedną noc.',r=>'W skrzynce z pieczęcią rodu jest świeży cynober. Od miesięcy niczego nie pieczętowałeś.'.replace('pieczętowałeś',T(r,'pieczętowałeś','pieczętowałaś'))],
+ skryba:[r=>'W raporcie Kashiwagiego jest twój błąd — to samo źle zapisane imię dowódcy, co w twoim. Ktoś przepisywał, nie słuchał.',r=>'Kopia twojego raportu w Dazaifu ma przycięty brzeg. Ktoś ją wynosił i oddał.'],
+ konk:[r=>'W Hakacie syn Kashiwagiego kupował u rzemieślnika nóż do rzeźbienia w drewnie. Mówił, że na zabawki.',r=>'Kashiwagi stał pod Torikai niedaleko ciebie. Widział wszystko. Nikt nie musiał mu niczego mówić.']};
+const KILLER={szw:'„Ten z żurawiem myślał, że chodzi tylko o papier. O nożu nie wiedział.”',zarz:'„Twój człowiek od ryżu wie, kiedy śpisz.” Śmieje się przez zęby.',skryba:'„Listę twoich ludzi dostałem z Dazaifu. Ładne pismo, urzędowe.”',konk:'„Mój pan sam wszystko widział pod Torikai. Nikt mu nic nie musiał mówić.”'};
+const HERR={
+ szw:{t:r=>`${SZW} nagle spłacił dług u lichwiarza.`,ex:r=>`Dług spłacił${T(r,'a','')} ${spW(r)} ${r.sp.n} — z posagu, w tajemnicy przed tobą.`},
+ zarz:{t:r=>`Zarządca ${r.steward?r.steward.n:''} kupił pole ryżowe za rzeką.`,ex:r=>'Kupił je za pożyczkę od chramu, na procent. Spłaca do dziś.'},
+ skryba:{t:r=>'Pisarz Tsuda jeździ na nowym, gniadym koniu.',ex:r=>'Wygrał go w kości od kupca Song. Pół Hakaty o tym wie.'},
+ konk:{t:r=>'Kashiwagi wypytywał w karczmie, którędy jedziesz do Kamakury.',ex:r=>'Chciał wysłać własną petycję tym samym statkiem. Bał się, że będziesz pierwszy.'.replace('będziesz pierwszy',T(r,'będziesz pierwszy','będziesz pierwsza'))}};
+const EXCL={zarz:'Pieczęć rodu leży nietknięta, na wieczku kurz. Księgi się zgadzają co do garści.',skryba:'Kopia w Dazaifu jest cała, brzeg równy. Pisarz pokazuje ją bez wahania.',szw:`${SZW} naprawia płot i cieszy się na twój widok. Pokazuje ci swoją pieczęć z żurawiem — czystą, nieużywaną od miesięcy.`};
+const TRUTH_T={
+ szw:r=>`${SZW} nie patrzy ci w oczy. „Ziemia była zastawiona. Kashiwagi powiedział: Kamakura da każdemu po trochu, nikt nie straci. Przybiłem żurawia. O nożu nie wiedziałem. Przysięgam na grób ojca.” ${r.sp.n} stoi w drzwiach i słyszy każde słowo.`,
+ zarz:r=>`${r.steward.n} klęczy w spichrzu.${r.steward.t==='uczciwy'?' Ten, który przez lata nie wziął garści ryżu.':''} „Lichwiarz chciał moją córkę za dług. Sprzedałem odpis raportu i godzinę twojego wyjazdu. Pieczęć rodu przybiłem w nocy. Nie wiedziałem, że przyjdą z nożem.”`,
+ skryba:r=>`Pisarz Tsuda nie klęka. Uśmiecha się zmęczony. „Kashiwagi zapłacił monetami Song. Ty płaciłeś ukłonami. Przepisałem raport, który i tak nikt by nie przeczytał. Tak tu jest. Tak było zawsze.”`,
+ konk:r=>`Kashiwagi Morinao jest chudy jak jego dzieci. „Byłem pod Torikai. Widziałem, co zrobiłeś, i pomyślałem: on ma konie, ja nie mam nic. Pieczęć wyrzeźbił mój syn. Człowiek z nożem — to też ja.” Twoi ludzie byli wierni. Przez cały ten czas.`.replace('zrobiłeś',T(r,'zrobiłeś','zrobili twoi ludzie'))};
+
+function initMyst(r,L){const x=rr();const k=x<.30?'szw':x<.55?'zarz':x<.80?'skryba':'konk';
+ let knot=null;if(L&&L.tajemnica&&L.tajemnica.kto){const s=String(L.tajemnica.kto).toLowerCase();knot={k:/ment/.test(s)?'mentor':/zarz/.test(s)?'zarz':/mnich|jir/.test(s)?'mnich':/mat/.test(s)?'matka':/wie/.test(s)?'wies':'wies',sol:!!L.tajemnica.rozwiazana,boh:L.boh};}
+ if(!knot)knot={k:pick(['mentor','zarz','mnich','matka','wies']),sol:false,boh:L?L.boh:null};
+ r.my={k,ch:0,cl:[],done:{},solved:0,forced:0,wrong:[],reac:null,log:[],place:'Torikai-gata',knot,th:{},usedT:[],usedH:[],ally:0};}
+function ensureMyst(r){if(r&&!r.my){initMyst(r,null);if(r.s>8)r.my.off=1;}}
+function cold(r,v,why){const m=r.my;const a=m.ch;m.ch=clamp(m.ch+v,0,10);if(m.ch!==a||why)m.log.push({s:r.s,v:Math.sign(v),t:why||''});}
+const serceW=c=>c<=1?'Ciepłe':c<=3?'Czujne':c<=5?'Zranione':c<=7?'Chłodne':'Kamień';
+const serceDots=c=>'●'.repeat(c)+'○'.repeat(10-c);
+function drogaOf(c){return c>=7?'odosobnienie':c>=4?'blizna':'czlowiek';}
+
+/* ---------- ślady ---------- */
+function clue(r,o){r.my.cl.push(Object.assign({s:r.s},o));return o.t;}
+function trueClue(r,kill){const k=r.my.k;if(kill)return clue(r,{t:'Zabójca: '+KILLER[k],pt:k,tr:1});
+ const pool=TRUE[k].map((f,i)=>i).filter(i=>!r.my.usedT.includes(i));if(!pool.length)return herrClue(r);const i=pool[0];r.my.usedT.push(i);return clue(r,{t:TRUE[k][i](r),pt:k,tr:1});}
+function herrClue(r){const pool=SUSP.filter(s=>s!==r.my.k&&!r.my.usedH.includes(s));if(!pool.length)return clue(r,{t:'Plotki w Hakacie mówią wszystko i nic.',pt:null,tr:1});
+ const s=pick(pool);r.my.usedH.push(s);return clue(r,{t:HERR[s].t(r),pt:s,tr:0,ex:HERR[s].ex(r)});}
+function lookClue(r,who){if(r.my.k===who)return trueClue(r);return clue(r,{t:EXCL[who],pt:who,tr:1,excl:1});}
+const nClues=r=>r.my.cl.length;
+function guess(r){const sc={};SUSP.forEach(s=>sc[s]=0);r.my.cl.forEach(c=>{if(!c.pt)return;sc[c.pt]+=c.excl?-9:1;});r.my.wrong.forEach(w=>sc[w]=-99);
+ let b=null;SUSP.forEach(s=>{if(b===null||sc[s]>sc[b])b=s;});return{b,v:sc[b]};}
+
+/* ---------- sceny ---------- */
+function reacCh(r,forced){const k=r.my.k;return[
+ {l:'Zrozum. Ludzie robią złe rzeczy z biedy. Ty też mógłbyś.'.replace('mógłbyś',T(r,'mógłbyś','mogłabyś')),s:'Serce się nie zamyka',g:1,f:r=>{cold(r,forced?-1:-2,'Zrozumienie');r.my.reac='zrozum';
+   if(k==='szw'){bond(r,'szw',1);return`${SZW} płacze jak dziecko. Od tej pory jest przy tobie zawsze pierwszy. Nikt w rodzie nie wie, co się stało — tylko wy dwoje${T(r,' i twoja żona','')}.`;}
+   if(k==='zarz'){r.steward.th=0;r.estate.unrest=clamp(r.estate.unrest-5,0,100);return`Wykupujesz dług ${r.steward.n} ze swojego ryżu. Zostaje. Pracuje za dwóch i nigdy już o tym nie mówi.`;}
+   if(k==='skryba'){r.zas+=6;return'Nie zgłaszasz go. Tydzień później w Dazaifu ktoś po cichu poprawia listę. Twój czyn wraca na twoje imię. (zasługa +6)';}
+   r.my.ally=1;r.zas+=3;return'Dzielicie się czynem przed dowódcą: ty prowadziłeś, on szedł obok. To prawie prawda. W 1281 Kashiwagi stanie przy tobie. (zasługa +3)';}},
+ {l:'Ukarz zgodnie z prawem — zgłoś to Shōniemu',s:'Sprawiedliwość, zasługa wraca',f:r=>{cold(r,1,'Kara według prawa');r.my.reac='kara';r.rep=clamp(r.rep+4,0,100);r.zas+=6;
+   if(k==='szw'){r.comp.szw.b=0;bond(r,'sp',-1);return`Shōni przyjmuje skargę. ${SZW} traci połowę ziemi. ${r.sp.n} nie odzywa się do ciebie przez miesiąc. (zasługa +6, reputacja +4)`;}
+   if(k==='zarz'){const old=r.steward.n;r.steward={n:'Yoichi',t:'nowy',d:'Nowy zarządca.',m:.9,th:0,lr:.02};return`${old} zostaje wygnany z Higo. Nowym zarządcą jest Yoichi. (zasługa +6, reputacja +4)`;}
+   return`Dowódca oddaje ci czyn i spisuje sprawę. ${k==='skryba'?'Pisarz Tsuda znika z Dazaifu.':'Kashiwagi traci status przed dowódcą.'} (zasługa +6, reputacja +4)`;}},
+ {l:'„Od dziś liczę tylko na siebie”',s:'Nikt cię już nie zrani. Nikt nie podejdzie.',f:r=>{cold(r,3,'Odcięcie');r.my.reac='odciecie';r.rice+=4;
+   if(k==='szw'){r.comp.szw.b=0;bond(r,'sp',-1);}if(k==='zarz')r.steward={n:'Yoichi',t:'nowy',d:'Nowy zarządca.',m:.9,th:0,lr:.02};
+   return`Nie krzyczysz. Nie karzesz. Po prostu ${k==='szw'?`${SZW} przestaje istnieć w twoim domu`:k==='zarz'?'zarządca znika z twojej ziemi z jednym tobołkiem':'zamykasz bramę'}. Zabierasz, co ci się należy (ryż +4). ${spW(r)[0].toUpperCase()+spW(r).slice(1)} patrzy na ciebie jak na obcego.`.replace('jak na obcego',T(r,'jak na obcego','jak na obcą'));}}];}
+
+function accScene(r,id,min,t){const g=guess(r);const fin=id==='A3';const go=fin?g.v>-50:g.v>=2;
+ const ch=SUSP.map(s=>({l:susN(r,s),s:r.my.wrong.includes(s)?'już raz oskarżony':'',k:s,g:go&&s===g.b?1:0,need:r=>!r.my.wrong.includes(s),f:r=>accuse(r,s)}));
+ ch.push({l:fin?'Nie oskarżaj nikogo. Niech sprawa umrze.':'Jeszcze nie. Za mało wiem.',g:go?0:1,f:r=>{if(fin)cold(r,1,'Niewiedza');return fin?'Odkładasz pismo do skrzyni. Ale nie przestajesz patrzeć ludziom na ręce.':'Czekasz. Patrzysz. Liczysz.';}});
+ return{id,lab:'DWIE PIECZĘCIE · OSKARŻENIE',t,d:r=>`Masz ${nClues(r)} ${nClues(r)===1?'ślad':'śladów'} (zakładka Ród). Kto dał Kashiwagiemu twoje szczegóły i drugą pieczęć? Jedna próba teraz. Pomyłka zrani niewinnego.`,th:r=>r.my.ch>=4?'„Każdy z nich mógł. To jest najgorsze.”':'„Jeśli się pomylę, zrobię mu to samo, co ktoś zrobił mnie.”',ch};}
+function accuse(r,s){if(s===r.my.k){r.my.solved=1;return`Zbierasz ślady w jedną linię. Wszystkie prowadzą w to samo miejsce. Jedziesz tam przed świtem.`;}
+ r.my.wrong.push(s);cold(r,1,'Fałszywe oskarżenie');let t='';
+ if(s==='szw'){r.comp.szw.b=0;bond(r,'sp',-1);t=`${SZW} słucha oskarżenia bez słowa. Potem kładzie przed tobą swoją pieczęć z żurawiem — czystą. „Wiesz, gdzie mieszkam.” Odchodzi. ${r.sp.n} płacze w nocy.`;}
+ else if(s==='zarz'){const n=r.steward.n;r.steward={n:'Yoichi',t:'nowy',d:'Nowy zarządca.',m:.9,th:0,lr:.02};r.rep=clamp(r.rep-2,0,100);t=`${n} oddaje klucze do spichrza. „Służyłem twojemu ojcu.” Odchodzi tego samego dnia. Nowym zarządcą jest Yoichi. (reputacja −2)`;}
+ else if(s==='skryba'){r.rep=clamp(r.rep-5,0,100);t='W Dazaifu twoja skarga wraca z dopiskiem: „bezpodstawna”. Urzędnicy pamiętają takie rzeczy. (reputacja −5)';}
+ else{r.rep=clamp(r.rep-2,0,100);t='Kashiwagi przysięga przed chramem, że druga pieczęć nie jest jego dziełem. Jego ludzie od tej pory nie kłaniają się twoim. (reputacja −2)';}
+ return t+'\n\nTo nie on.';}
+
+function mystScenes(r){const m=r.my,k=m.k;return[
+ {id:'M1',when:r=>r.s>=8,lab:'ZDRADA · DWIE PIECZĘCIE',t:'Dwie pieczęcie',d:r=>`Pisarz Shōniego czyta listę nagród na głos. Przy ${(r.deeds.find(x=>x.b===EXP.B1.n)||{}).place||'Torikai-gata'} pada nie twoje imię. ${RIVAL}, drobny gokenin z Higo: „pierwszy w szarży”. Twoi ludzie — wpisani jako jego. Pisarz unosi raport. Na dole, w cynobrze, dwie pieczęcie. Jedna Kashiwagiego. Druga…`,
+  th:r=>'„To był mój czyn. Ktoś mu go oddał. Ktoś, kto wiedział.”',ch:[
+  {l:'Zachowaj spokój i obejrzyj raport z bliska',s:'Ślad',g:1,f:r=>{cold(r,1,'Pierwsza zdrada: cudza pieczęć');return'Ręce ci drżą, ale patrzysz. '+clue(r,{t:SEAL[k](r),pt:k,tr:1})+'\n\nŚlad zapisany w zakładce Ród.';}},
+  {l:'Uderz w stół: „To kłamstwo!”',s:'reputacja −3',f:r=>{cold(r,2,'Pierwsza zdrada: gniew');r.rep=clamp(r.rep-3,0,100);return'Pisarz cofa raport. Ludzie dowódcy patrzą na ciebie jak na pieniacza. Ktoś obok szepcze: '+herrClue(r)+' (reputacja −3)';}},
+  {l:'Odejdź bez słowa. Ludzie są, jacy są.',s:'Serce się zamyka',f:r=>{cold(r,3,'Pierwsza zdrada: milczenie');return'Wychodzisz. Na dworze świeci słońce, jakby nic się nie stało. Pierwszy raz myślisz, że może nic się nie stało — że tacy po prostu są ludzie.';}}]},
+ {id:'M2',when:r=>r.s>=11,lab:'ZDRADA · NÓŻ W NOCY',t:r=>r.met.adachi?'Przełęcz Hakone':'Stajnia',d:r=>(r.met.adachi?'Droga powrotna z Kamakury. Karczma pod przełęczą. Budzisz się, bo ktoś nie oddycha tak jak śpiący. Cień nad tobą. Ostrze w świetle żaru.':'Noc w Higo. Konie niespokojne. Wchodzisz do stajni z kagankiem — i ktoś rzuca się na ciebie z nożem. ')+` Zdążasz się przetoczyć. ${alive(r,'gonza')?'Gonza':'Twój człowiek'} przygniata go do ziemi. Człowiek z blizną na nadgarstku. Obcy. Przyszedł cię zabić — za papier z dwiema pieczęciami.`,
+  th:r=>'„Ktoś chce mnie martwego. Nie za wojnę. Za zasługę.”',ch:[
+  {l:'Każ go przytrzymać i pytaj do świtu',s:'Ślad',g:1,f:r=>{cold(r,1,'Ktoś chciał mnie zabić');return'Długo milczy. Nad ranem mówi. '+trueClue(r,1)+'\n\nPotem puszczasz go w las. Nie wiesz, dlaczego.';}},
+  {l:'Zabij go',s:'Nikt już nie przyjdzie stąd',f:r=>{cold(r,2,'Zabiłem nożownika'.replace('Zabiłem',T(r,'Zabiłem','Kazałam zabić')));return T(r,'Robisz to szybko. Potem siedzisz przy ciele do świtu i czekasz, aż coś poczujesz. Nie czujesz nic. To cię przeraża bardziej niż nóż.','Dajesz znak. Twoi ludzie robią to szybko. Czekasz do świtu, aż coś poczujesz. Nie czujesz nic. To cię przeraża bardziej niż nóż.');}},
+  {l:'Puść go. Niech wie, że ktoś go oszczędził.',s:'rozwaga +1',f:r=>{r.roz++;return'Patrzy na ciebie, jakbyś był szalony. Potem biegnie. (rozwaga +1)'.replace('jakbyś był szalony',T(r,'jakbyś był szalony','jakbyś była szalona'));}}]},
+ {id:'I1',when:r=>r.s>=12&&!m.solved,lab:'DWIE PIECZĘCIE · ŚLEDZTWO',t:'Kto wiedział?',d:r=>`Szczegóły czynu znało kilka osób. ${SZW}, który świadczył. Zarządca ${r.steward.n}, który trzyma pieczęć rodu i księgi. Pisarz w Dazaifu, który spisywał raporty. I sam Kashiwagi, który był pod Torikai.`,
+  th:r=>r.my.ch>=4?'„Patrzę na własnych ludzi jak na wrogów. Od kiedy?”':'„Nie chcę, żeby to był ktoś z nas.”',ch:[
+  {l:'Sprawdź skrzynkę z pieczęcią rodu i księgi',s:'Pewny ślad: potwierdza albo wyklucza zarządcę',g:1,f:r=>lookClue(r,'zarz')},
+  {l:'Rozpytaj w Hakacie',s:'Plotki: prawda albo zmyłka',f:r=>rr()<lvRumor(r)?trueClue(r):herrClue(r)},
+  {l:'Śledź nocą (−2 ryżu na ludzi)',s:'Częściej prawda',need:r=>r.rice>=2,f:r=>{r.rice-=2;return rr()<lvTrack(r)?trueClue(r):herrClue(r);}},
+  {l:'Zostaw to. Nie chcę wiedzieć, kto jeszcze.',f:r=>{cold(r,1,'Nie chcę wiedzieć');return'Zamykasz sprawę w sobie. Nie znika. Leży jak kamień.';}}]},
+ Object.assign(accScene(r,'A1',2,'Oskarżenie'),{when:r=>r.s>=13&&!m.solved&&nClues(r)>=lvAccMin(r)}),
+ {id:'K',when:r=>r.s>=14,lab:'PAMIĘĆ RODU · WĘZEŁ NA WORKU',t:'Węzeł na worku',d:r=>{const kn=m.knot,who={mentor:'stary wojownik, który spłacał dług za to, że ktoś z rodu ukrył go po Hōgen',zarz:'zarządca dworu, który fałszował księgi, bo ktoś z rodu ukrył kiedyś jego syna',mnich:'wędrowny mnich — brat pradziada, który odszedł w czasie głodu',matka:'matka, która wymieniła ślubną kosode na ryż i nocami nosiła wodę',wies:'cała wieś, po garści, za wodę, ziarno i pieśni'}[kn.k];
+   return`Ciotka Sayo, najstarsza w rodzie, przychodzi bez zaproszenia. Siada przy palenisku i wyjmuje kawałek sznurka z dziwnym węzłem. „Słyszałam o pieczęciach. Posłuchaj. Za wojny Genpei, w złe zimy, ktoś zostawiał naszym worki ryżu. Zawsze ten sam węzeł. ${kn.sol?`${kn.boh||'Twój przodek'} wiedział, kto to był.`:`${kn.boh||'Twój przodek'} nigdy się nie dowiedział. Ja wiem.`} To był ${who}. Niczego nie chciał w zamian.”`.replace('To był cała wieś','To była cała wieś').replace('To był matka','To była matka');},
+  th:r=>r.my.ch>=4?'„Dawno. Wtedy ludzie byli inni. Albo to ja byłem inny.”'.replace('byłem inny',T(r,'byłem inny','byłam inna')):'„Nie wszyscy biorą.”',ch:[
+  {l:'Słuchaj do końca. Weź sznurek.',s:'Serce mięknie',g:1,f:r=>{cold(r,-2,'Węzeł na worku');if(!r.items.includes('Sznurek z węzłem'))r.items.push('Sznurek z węzłem');return'Ciotka opowiada do późna. O wodzie w suszy, o ziarnie siewnym, o pieśniach. Kiedy wychodzi, zostaje sznurek. Wiążesz go przy pasie. Nie wiesz po co. (pamiątka: Sznurek z węzłem)';}},
+  {l:'„To było dawno. Dziś ludzie są inni.”',f:r=>{cold(r,1,'Odrzucony węzeł');return'Ciotka kiwa głową, jakby się tego spodziewała. Zostawia sznurek na macie. Rano już go nie ma — albo nie szukasz.';}}]},
+ {id:'I2',when:r=>r.s>=15&&!m.solved,lab:'DWIE PIECZĘCIE · ŚLEDZTWO',t:'Drugi trop',d:r=>'Mur stoi, a ty wciąż nosisz w sobie dwie pieczęcie. Możesz pojechać do Dazaifu i obejrzeć kopię swojego raportu. Albo odwiedzić szwagra bez zapowiedzi.',
+  th:r=>'„Prawda albo spokój. Nie da się mieć obu.”',ch:[
+  {l:'Jedź do Dazaifu, obejrzyj kopię raportu',s:'Pewny ślad: potwierdza albo wyklucza pisarza',g:1,f:r=>lookClue(r,'skryba')},
+  {l:`Odwiedź ${SZW} bez zapowiedzi`,s:'Pewny ślad: potwierdza albo wyklucza szwagra',f:r=>lookClue(r,'szw')},
+  {l:'Śledź nocą (−2 ryżu)',s:'Częściej prawda',need:r=>r.rice>=2,f:r=>{r.rice-=2;return rr()<lvTrack(r)?trueClue(r):herrClue(r);}},
+  {l:'Zostaw to',f:r=>{cold(r,1,'Nie chcę wiedzieć');return'Odkładasz. Ale w nocy liczysz, kto mógł.';}}]},
+ Object.assign(accScene(r,'A2',2,'Oskarżenie'),{when:r=>r.s>=16&&!m.solved&&nClues(r)>=lvAccMin(r)}),
+ Object.assign(accScene(r,'A3',1,'Ostatnia szansa'),{when:r=>r.s>=17&&!m.solved&&nClues(r)>=1}),
+ {id:'FR',when:r=>r.s>=18&&!m.solved,lab:'ZDRADA · PRAWDA PRZYCHODZI SAMA',t:'Za późno',d:r=>{const pre={szw:`Goniec przynosi list od ${SZW}. „Nie przyjdę na wojnę. Nie umiem stanąć obok ciebie. To ja przybiłem żurawia. Wybacz albo nie.”`,zarz:`Rano spichrz jest otwarty. ${r.steward.n} zniknął w nocy z jedną trzecią ryżu. W skrzynce zostawił pieczęć rodu — i kartkę z imieniem Kashiwagiego.`,skryba:'Na liście gokeninów do obrony 1281 twojego imienia nie ma. Wykreślone ładnym, urzędowym pismem. Pisarz Tsuda mówi, że to pomyłka. Uśmiecha się.',konk:`Nocą ludzie Kashiwagiego wracają z nożami. Ten sam człowiek z blizną. Tracisz jednego z ludzi, zanim uciekną. Rano Kashiwagi przysyła list: „Byłem pod Torikai. Sam wszystko widziałem. Pieczęć wyrzeźbił mój syn.”`}[k];return pre+'\n\n'+TRUTH_T[k](r);},
+  th:r=>'„Siedem lat. Wiedziałem i nie wiedziałem.”'.replace('Wiedziałem i nie wiedziałem',T(r,'Wiedziałem i nie wiedziałem','Wiedziałam i nie wiedziałam')),
+  pre:r=>{m.forced=1;m.solved=1;cold(r,3,'Prawda za późno');if(k==='zarz')r.rice=Math.round(r.rice*2/3);if(k==='skryba')r.rep=clamp(r.rep-6,0,100);if(k==='konk')r.men=Math.max(0,r.men-1);if(k==='szw')bond(r,'sp',-1);},
+  ch:reacCh(r,1)},
+ {id:'RV',when:r=>m.solved&&!m.forced&&!m.reac,lab:'ZDRADA · ODSŁONA',t:'Prawda',d:r=>TRUTH_T[k](r),th:r=>k==='konk'?'„Podejrzewałem własnych ludzi. To była moja zdrada.”'.replace('Podejrzewałem',T(r,'Podejrzewałem','Podejrzewałam')):'„Ze wszystkich ludzi — ty.”',
+  pre:r=>cold(r,k==='konk'?1:3,k==='konk'?'Prawda: wierni byli wierni':'Zdrada bliskiego'),ch:reacCh(r,0)}];}
+
+function mystFor(r){ensureMyst(r);const m=r.my;if(m.off||r.hero.away)return null;
+ for(const sc of mystScenes(r)){if(m.done[sc.id])continue;if(!sc.when(r))continue;if(sc.id==='FR'&&m.reac)continue;
+  const t=typeof sc.t==='function'?sc.t(r):sc.t;return Object.assign({},sc,{t,myst:1});}return null;}
+const _quietFor=quietFor,_quietChoose=quietChoose;
+quietFor=function(r){return mystFor(r)||_quietFor(r);};
+quietChoose=function(i){const r=G.run,q=mystFor(r);
+ if(q){const c=q.ch[i];if(!c||(c.need&&!c.need(r)))return false;if(q.pre&&!r.my.done[q.id+'p']){r.my.done[q.id+'p']=1;q.pre(r);}r.my.done[q.id]=1;r.qRes={t:q.t,txt:c.f(r)};r.phase='quietres';return true;}
+ const q0=_quietFor(r),c0=q0&&q0.ch[i],b0=JSON.stringify(Object.keys(r.comp).map(k=>r.comp[k].b));const ok=_quietChoose(i);if(!ok)return ok;
+ if(r.my&&r.my.ch>=7){const b1=Object.keys(r.comp).map(k=>r.comp[k].b);const old=JSON.parse(b0);let up=0;Object.keys(r.comp).forEach((k,j)=>{if(b1[j]>old[j]){r.comp[k].b=old[j];up=1;}});if(up)r.qRes.txt+='\n\nSłuchasz. Kiwasz głową. Ale coś w tobie milczy. (więź nie rośnie — serce: '+serceW(r.my.ch).toLowerCase()+')';}
+ else if(r.my&&c0&&c0.g&&r.my.ch>0&&['sp','kotaro'].includes(q0.who)){cold(r,-1,'Ciepła chwila');}
+ return ok;};
+
+/* ---------- wpięcia w petycję, bitwy, raporty, koniec, ROD2 ---------- */
+const _newRun=newRun;newRun=function(o){_newRun(o);initMyst(G.run,parseLeg(o.code));};
+const _petEnd=petEnd;petEnd=function(r){const m=r.my;let add='';
+ if(m&&!m.off&&m.done.M1){const has=m.cl.some(c=>c.tr&&c.pt===m.k&&!c.excl);if(!has&&bestDeed(r))r.pet.score-=1;
+  add=`\n\nAdachi kładzie obok siebie dwa raporty. Dwie pieczęcie przy jednym czynie. ${has?'Pokazujesz mu ślad, który masz. Kiwa głową: „Ktoś tu kłamie. Nie ty.”':'„Ktoś tu kłamie. Nie wiem kto.” To ci szkodzi.'} Sekretarz pozwala ci rzucić okiem na raport Kashiwagiego. `+trueClue(r);}
+ _petEnd(r);if(add)r.pet.res+=add;};
+const _beginExp=beginExp;beginExp=function(r,id){_beginExp(r,id);if(r.my&&r.my.ch>=5)r.ex.mod+=.5;if(r.my&&r.my.ally&&id!=='B1')r.ex.mod+=.5;};
+const _execSeason=execSeason;execSeason=function(){const r=G.run;_execSeason();ensureMyst(r);
+ if(r.ex&&r.ex.id==='B2'&&!r.fl.ownBoat&&!r.ex.skip&&r.ex.risk>0&&!r.my.boat){r.my.boat=1;cold(r,1,'Odprawiony od burty');r.rep2.echo.unshift(T(r,'Przy statku Adachiego Morimune prosisz, żeby wziął twoich ludzi. Jego człowiek odpycha twoją łódź wiosłem: „Nie ma miejsca dla obcych.” Tak samo odprawili kiedyś Takezakiego. Swoi. Japończycy. Patrzysz, jak odpływają.','Zastępca wraca mokry. Statek Adachiego Morimune odepchnął waszą łódź wiosłem: „Nie ma miejsca dla obcych.” Swoi. Japończycy.'));}
+ const c=r.my.ch,L={4:T(r,'„Skoro chcą mnie zabić, dlaczego ja mam być inny?”','„Skoro chcą mnie zabić, dlaczego ja mam być inna?”'),6:'„Ludzie. Każdy ma swoją cenę. Trzeba tylko wiedzieć, jaką.”',8:'„Nic nie czuję. Może tak jest lepiej. Tak jest bezpieczniej.”'};
+ [4,6,8].forEach(l=>{if(c>=l&&!r.my.th[l]){r.my.th[l]=1;r.rep2.echo.push(L[l]);}});};
+const EPI={odosobnienie:r=>`Odosobnienie: po wojnie budujesz dom dalej od wsi. Jesz ${T(r,'sam','sama')}. ${r.sp.n} przychodzi coraz rzadziej, ${r.sp.child||'dziecko'} boi się twojego milczenia. Ludzie mówią, że jesteś ${T(r,'sprawiedliwy','sprawiedliwa')}. Nikt nie mówi, że ${T(r,'dobry','dobra')}. Nocą liczysz, kto mógłby cię zdradzić. Lista jest długa. Twoje imię też na niej jest.`,
+ blizna:r=>'Blizna: ufasz mniej niż dawniej i sprawdzasz każdą pieczęć dwa razy. Ale przy palenisku wciąż siadasz z innymi.',
+ czlowiek:r=>`Człowiek: zdradzono cię i chciano cię zabić. Mimo to zostajesz ${T(r,'człowiekiem, który','człowiekiem, która')} siada z innymi do miski ryżu. To było trudniejsze niż każda bitwa.`};
+const _end=end;end=function(win,reason){const r=G.run;if(r.phase==='end')return true;ensureMyst(r);const m=r.my,dr=drogaOf(m.ch);const ep=m.off?'':' '+EPI[dr](r);
+ _end(win,reason+ep);if(!m.off){r.res.lessons.push(dr==='odosobnienie'?'Zdrady zamknęły cię w sobie. Odpowiedzialność za ludzi wymaga, żeby nadal byli przy tobie.':dr==='czlowiek'?'Zostać człowiekiem po zdradzie to też dyscyplina.':'Zaufanie można odbudować. Ty zacząłeś.'.replace('zacząłeś',T(r,'zacząłeś','zaczęłaś')));
+  if(G.meta.mem)G.meta.mem.myst={k:m.k,solved:m.solved,forced:m.forced,reac:m.reac,wrong:m.wrong,cl:m.cl,ch:m.ch,log:m.log,dr,names:SUSP.reduce((o,s)=>(o[s]=susN(r,s),o),{}),truth:TRUTH_T[m.k](r)};}
+ return true;};
+const _memLegacy=memLegacy;memLegacy=function(r){const o=_memLegacy(r);if(r.my&&!r.my.off){o.tajemnica2={kto:r.my.k,rozwiazana:!!r.my.solved&&!r.my.forced,reakcja:r.my.reac||''};o.serce={chlod:r.my.ch,droga:drogaOf(r.my.ch),zdrady:r.my.log.filter(x=>x.v>0).length};}return o;};
+
+/* ---------- widoki ---------- */
+function mystCard(r){ensureMyst(r);const m=r.my;if(m.off||!m.done.M1)return'';
+ return`<div class="card"><h2>🔏 Dwie pieczęcie</h2><p class="xs mut">Kto dał ${RIVAL} twoje szczegóły i drugą pieczęć? Podejrzani: ${SUSP.map(s=>esc(susS(r,s))).join(', ')}.</p>${m.cl.map(c=>`<p class="sm">• ${esc(c.t)}${c.excl?' <span class="tag">wyklucza</span>':''}${hasT(r,'nicnie')&&c.tr===0?' <span class="tag">?</span>':''}</p>`).join('')||'<p class="sm mut">Brak śladów.</p>'}${m.wrong.length?`<p class="xs bad">Fałszywie oskarżeni: ${m.wrong.map(s=>esc(susS(r,s))).join(', ')}</p>`:''}${m.solved?'<p class="sm good">Sprawa wyjaśniona.</p>':`<p class="xs mut">Oskarżyć możesz w 1277 i 1279 (od ${lvAccMin(r)===1?'1 śladu':'2 śladów'}) i ostatni raz w 1280.</p>`}</div>`;}
+function serceCard(c,log,end){return`<div class="card"><h2>🫀 Serce</h2><p class="sm"><b>${serceW(c)}</b> <span class="mut" style="letter-spacing:2px">${serceDots(c)}</span></p><p class="xs mut">Zdrady zamykają serce. Ciepłe chwile i przebaczenie je otwierają. Zamknięte serce daje zimne ręce w bitwie, ale ludzie przestają podchodzić.</p>${end&&log&&log.length?log.map(x=>`<p class="wi"><span class="${x.v>0?'bad':'good'}">${x.v>0?'▼':'▲'}</span> ${esc(x.t)} <span class="xs mut">${seasonLabel(x.s)}</span></p>`).join(''):''}</div>`;}
+function mystEnd(M){const x=M.myst;if(!x)return'';const rv={zrozum:'zrozumienie',kara:'kara według prawa',odciecie:'odcięcie się'}[x.reac]||'brak';
+ return serceCard(x.ch,x.log,1)+`<div class="card"><h2>Dwie pieczęcie — co naprawdę się działo</h2><p class="sm">Sprawca: <b>${esc(x.names[x.k])}</b>. ${x.solved&&!x.forced?(M.sex==='f'?'Wyjaśniłaś to sama.':'Wyjaśniłeś to sam.'):'Prawda przyszła sama, za późno.'} Reakcja: ${rv}.</p><p class="sm mut">${esc(x.truth)}</p>${x.cl.map(c=>`<p class="wi"><span class="${c.tr?'good':'bad'}">${c.tr?'✓':'✗'}</span> ${esc(c.t)}${c.ex?`<br><span class="xs mut">Naprawdę: ${esc(c.ex)}</span>`:''}</p>`).join('')}${x.wrong.length?`<p class="xs bad">Niewinni, których oskarżył${M.sex==='f'?'aś':'eś'}: ${x.wrong.map(s=>esc(x.names[s])).join(', ')}</p>`:''}<p class="xs mut">Prawdziwe ślady prowadziły do sprawcy od początku. Sprawdzenie pieczęci, kopii w Dazaifu i domu szwagra wyklucza niewinnych.</p></div>`;}
+
+/* ================= ROZWÓJ POSTACI (Gra 2): 5 umiejętności, dziedzictwo z ROD1, wieczory, cechy ================= */
+// Jak w Grze 1: postęp ukryty, gracz widzi nazwę poziomu, kropki i cechy (zakładka Ród). Umiejętności otwierają opcje, nie podnoszą rangi.
+const SK=['luk','cialo','ziemia','oko','slowo'];
+const SK_N={luk:'Łuk',cialo:'Ciało',ziemia:'Ziemia',oko:'Oko',slowo:'Słowo'};
+const SK_I={luk:'🏹',cialo:'💪',ziemia:'🌾',oko:'👁',slowo:'🗣'};
+const LV_XP=[6,14,24,36,50]; // dorosły uczy się wolniej niż dziecko z Gry 1; Gra 2 trwa 13 lat
+const LV_N={
+ luk:['Nie strzela','Napina łuk','Trafia w cel','Strzela z siodła','Pewna ręka','Łucznik, o którym mówią'],
+ cialo:['Wątłe','Wytrwałe','Zniesie drogę','Twarde','Niezmordowane','Jak dąb'],
+ ziemia:['Nie zna ziemi','Zna pory','Czyta księgi spichrza','Dobry gospodarz','Wie, co powie niebo','Mistrz posiadłości'],
+ oko:['Nieuważne','Zauważa','Pamięta twarze','Widzi ślady','Czyta ludzi','Nic nie umknie'],
+ slowo:['Milczy przed możnymi','Mówi grzecznie','Liczy i spisuje','Pisze pisma','Wysłuchane','Dowódca słucha']};
+const TRAITS={
+ luk:{3:[['oddech','Spokojny oddech','W bitwie twój oddział walczy pewniej.'],['siodlo','Strzał z siodła','Czyn z koniem w oddziale waży więcej (zasługa za czyn +3).']],
+      5:[['strzal','Strzał, o którym mówią','W Hakacie i Dazaifu mówią o tobie (reputacja +6).'],['nauczyciel','Ręka nauczyciela','Twoi ludzie strzelają lepiej (bitwa +0,5). Ród będzie uczył łuku następnych.']]},
+ cialo:{3:[['skora','Twarda skóra','W bitwie rzadziej giniesz.'],['droga','Długa droga','Do Kamakury idziesz o suchym ryżu i noclegach pod niebem (podróż kosztuje 3 ryżu zamiast 6).']],
+      5:[['niezlomny','Niezłomny','Raz w bitwie przeżyjesz to, czego nie powinno się przeżyć.'],['opieka','Opieka nad rannymi','Towarzysz śmiertelnie ranny w bitwie częściej przeżyje.']]},
+ ziemia:{3:[['pogoda','Nos do pogody','Żniwa dają więcej (+15% jesienią).'],['spichrz','Dobry spichrz','Prowiant psuje się wolniej (2% zamiast 5%).']],
+      5:[['gospodarz','Gospodarz','Posiadłość rośnie, gdy wieś jest spokojna.'],['wies','Spokojna wieś','Niepokój wsi spada o 3 co porę.']]},
+ oko:{3:[['straz','Oko na morze','Twoja straż liczy się za jednego człowieka więcej.'],['twarze','Pamięć twarzy','Przed Adachim od razu odrzucasz jedną złą odpowiedź.']],
+      5:[['nicnie','Nic nie umknie','Przy śladach widzisz, które mogą być mylące („?”).'],['ludzie','Czytasz ludzi','Plotki częściej mówią prawdę, a oskarżyć możesz już przy jednym śladzie.']]},
+ slowo:{3:[['opowiesc','Dobra opowieść','Przy najbliższym raporcie pisarz dopisuje linijkę (+3, raz).'],['list','Listy do krewnych','Krewni odpisują: od razu jedno pismo więcej.']],
+      5:[['glos','Głos u możnych','W Kamakurze słuchają cię dłużej (+1 w petycji).'],['pismo','Pismo','Każdy spisany czyn od razu ma pisemne potwierdzenie.']]}};
+const lvTrait=id=>{for(const k in TRAITS)for(const v in TRAITS[k]){const t=TRAITS[k][v].find(x=>x[0]===id);if(t)return t;}return null;};
+
+/* ---------- dziedzictwo z ROD1 (bohater Gry 1 ma w 1221 roku 54 lata — to pradziad spod Uji) ---------- */
+// cecha przodka → co ród przechował do 1268
+const INH={
+ nauczyciel:{k:'luk',x:3,t:'Ręka nauczyciela → łucznicy rodu: ludzie od dziecka strzelają na wale (bitwa +0,3).'},
+ strzal:{k:'luk',x:2,t:'Strzał, o którym mówią → w Higo wciąż opowiadają o przodku (reputacja +3).',f:r=>{r.rep=clamp(r.rep+3,0,100);}},
+ oddech:{k:'luk',x:2},lowca:{k:'luk',x:2},
+ skora:{k:'cialo',x:2},dzien:{k:'cialo',x:2},zadwoje:{k:'cialo',x:2},niezlomny:{k:'cialo',x:2},
+ pogoda:{k:'ziemia',x:2},ziarno:{k:'ziemia',x:2},woda:{k:'ziemia',x:2},
+ gospodarz:{k:'ziemia',x:2,t:'Gospodarz → ziarno siewne przekazywane z ojca na syna (ryż +3).',f:r=>{r.rice+=3;}},
+ noce:{k:'oko',x:2},twarze:{k:'oko',x:2},nicnie:{k:'oko',x:2},ludzie:{k:'oko',x:2},
+ opowiesc:{k:'slowo',x:2},targ:{k:'slowo',x:2},
+ glos:{k:'slowo',x:2,t:'Głos u pana → stare rody z Sagami pamiętają wasze imię (list polecający w Kamakurze).'},
+ pismo:{k:'slowo',x:2,t:'Pismo → w skrzyni rodu leżą spisane listy przodka (pisma +1).',f:r=>{r.docs++;}}};
+const G1TR={oddech:'Spokojny oddech',lowca:'Oko łowcy',strzal:'Strzał, o którym mówią',nauczyciel:'Ręka nauczyciela',skora:'Twarda skóra',dzien:'Długi dzień',niezlomny:'Niezłomny',zadwoje:'Siła za dwoje',pogoda:'Nos do pogody',ziarno:'Ręka do ziarna',gospodarz:'Gospodarz',woda:'Woda w suszy',noce:'Czujne noce',twarze:'Pamięć twarzy',nicnie:'Nic nie umknie',ludzie:'Czytasz ludzi',opowiesc:'Dobra opowieść',targ:'Targ',glos:'Głos u pana',pismo:'Pismo'};
+const lvAnc=r=>r.leg&&r.leg.u?r.leg.u:null;
+const ancF=r=>!!(r.leg&&r.leg.plec==='f');
+const ancHas=(r,id)=>!!(r.lv&&r.lv.inh&&r.lv.inh.cechy.includes(id));
+function ancTop(U){let b=null;SK.forEach(k=>{if((U[k]||0)>=3&&(b===null||(U[k]||0)>(U[b]||0)))b=k;});return b;}
+
+const gateK=r=>r.hero.sex==='f'?'slowo':'luk';
+const ageOf=r=>18+yearOf(r.s)-1268;
+function rawLv(x){let n=0;LV_XP.forEach(t=>{if(x>=t)n++;});return n;}
+// Łuk i Ciało poziom 5 dopiero po pierwszej bitwie (doświadczenie, nie wiek)
+function lvCap(r,k){return(k==='luk'||k==='cialo')&&!(r.lv&&r.lv.bat)?4:5;}
+const lvOf=(r,k)=>r&&r.lv?r.lv.l[k]:0;
+const hasT=(r,id)=>!!(r&&r.lv&&r.lv.cechy.includes(id));
+function syncBow(r){r.hero.bow=r.lv.l[gateK(r)];}
+function lvXp(r,o){if(!r||!r.lv)return;for(const k in o)r.lv.xp[k]+=o[k];}
+
+function lvStart(r,L){const f=r.hero.sex==='f',xp={luk:f?0:6,cialo:f?0:6,ziemia:f?6:0,oko:0,slowo:f?6:0};
+ const g=gateK(r);if(r.hero.bow)xp[g]=Math.max(xp[g],LV_XP[r.hero.bow-1]);
+ const U=L&&L.umiejetnosci&&typeof L.umiejetnosci==='object'?L.umiejetnosci:null;
+ const inh={cechy:[],top:null,lines:[]};
+ if(U){if(r.leg){r.leg.u=U;r.leg.plec=L.plec||'m';}const top=ancTop(U);
+  if(top){xp[top]+=3;inh.top=top;inh.lines.push(`Nauka rodu: ${SK_N[top]} — ${L.boh||'przodek'} ${L.plec==='f'?'uczyła':'uczył'} tego dzieci, a one swoje.`);}
+  (Array.isArray(U.cechy)?U.cechy:[]).forEach(id=>{const h=INH[id];if(!h)return;inh.cechy.push(id);xp[h.k]+=h.x;if(h.f)h.f(r);
+   inh.lines.push(h.t||`${G1TR[id]||id} → ślad w rodzie: ${SK_N[h.k]} przychodzi ci łatwiej.`);});}
+ r.lv={xp,l:{luk:0,cialo:0,ziemia:0,oko:0,slowo:0},cechy:[],q:[],eve:'sam',bat:0,inh,capd:{},niez:0,opow:0};
+ SK.forEach(k=>r.lv.l[k]=Math.min(rawLv(xp[k]),lvCap(r,k)));syncBow(r);}
+// stary zapis (przed v4): umiejętność bramkowa z hero.bxp, reszta ≈ 1 pkt na porę
+function ensureLv(r){if(!r||r.lv)return;const s=r.s||0,b=Math.max(r.hero.bxp||0,r.hero.bow?LV_XP[r.hero.bow-1]:0);
+ const xp={};SK.forEach(k=>xp[k]=s);xp[gateK(r)]=Math.max(s,b);
+ r.lv={xp,l:{luk:0,cialo:0,ziemia:0,oko:0,slowo:0},cechy:[],q:[],eve:'sam',bat:r.s>=7?1:0,inh:{cechy:[],top:null,lines:[]},capd:{},niez:0,opow:0,seen:r.hero.bxp||0};
+ SK.forEach(k=>r.lv.l[k]=Math.min(rawLv(xp[k]),lvCap(r,k)));syncBow(r);}
+// stare źródła r.hero.bxp (ćwiczenie, bitwa, rozwaga, zemsta) zasilają umiejętność bramkową
+function lvPull(r){const b=r.hero.bxp||0;if(r.lv.seen==null)r.lv.seen=b;const d=b-r.lv.seen;if(d>0)r.lv.xp[gateK(r)]+=d;r.lv.seen=b;}
+function lvRecalc(r){ensureLv(r);lvPull(r);SK.forEach(k=>{const raw=rawLv(r.lv.xp[k]),cap=lvCap(r,k),nl=Math.min(raw,cap),ol=r.lv.l[k];
+  for(let v=ol+1;v<=nl;v++){r.lv.q.push({k,v,bat:!!(r.lv.capd[k]&&v===nl)});chron(r,`${SK_N[k]}: ${LV_N[k][v]}.`);}
+  r.lv.l[k]=Math.max(ol,nl);r.lv.capd[k]=raw>cap?1:0;});syncBow(r);}
+
+/* ---------- wieczory ---------- */
+const szwOut=r=>!!(r.my&&(r.my.wrong.includes('szw')||(r.my.k==='szw'&&['kara','odciecie'].includes(r.my.reac))));
+function EVE(r){return{
+ sam:{n:'Sam przy lampie',s:'listy i wieści z Hakaty · Oko',g:{oko:1}},
+ kotaro:{n:'Z Kotarō: łuk i koń',s:'Łuk, Ciało · więź',g:{luk:1,cialo:1},b:'kotaro'},
+ gonza:{n:'Gonza: opowieści o ojcu i morzu',s:'Oko, Ziemia · więź',g:{oko:1,ziemia:1},b:'gonza'},
+ szw:{n:`${SZW}: pismo i świadectwa`,s:'Słowo, Oko · więź',g:{slowo:1,oko:1},b:'szw'},
+ sp:{n:`${spW(r)[0].toUpperCase()+spW(r).slice(1)} ${r.sp?r.sp.n:''}: księgi spichrza`,s:'Ziemia, Słowo · więź',g:{ziemia:1,slowo:1},b:'sp'}};}
+function lvEveOpts(r){if(r.hero.away)return[];const o=['sam'];ensureImm(r);
+ if(alive(r,'kotaro'))o.push('kotaro');if(alive(r,'gonza')&&!r.fl.gonzaHome)o.push('gonza');if(alive(r,'szw')&&!szwOut(r))o.push('szw');o.push('sp');return o;}
+
+/* ---------- przyrosty w porze ---------- */
+function lvSeason(r,lines){ensureLv(r);const f=r.hero.sex==='f';
+ if(r.ex){lvXp(r,f?{ziemia:1}:{cialo:2,oko:1});r.lv.bat=(r.lv.bat||0)+1;}
+ else if(r.hero.away)lvXp(r,{cialo:1,oko:1});
+ else{const G0={guard:{oko:1,cialo:1},train:f?{ziemia:1}:{cialo:1},estate:{ziemia:2},docs:{slowo:1,oko:1}}[r.focus]||{};lvXp(r,G0);
+  const E=EVE(r),ev=r.lv.eve||'sam';if(lvEveOpts(r).includes(ev)){const e=E[ev];lvXp(r,e.g);
+   if(e.b&&r.comp[e.b]&&r.comp[e.b].b<2&&!(r.my&&r.my.ch>=7)&&rr()<.2)bond(r,e.b,1);
+   if(lines)lines.push(`🌙 Wieczory: ${e.n.toLowerCase()}.`);}}
+ lvRecalc(r);}
+
+/* ---------- liczby dla logiki ---------- */
+const lvBat=r=>(hasT(r,'oddech')?(r.hero.sex==='f'?.4:.6):0)+(hasT(r,'nauczyciel')?.5:0)+(ancHas(r,'nauczyciel')?.3:0);
+const lvDeathMul=r=>r.hero.sex==='m'&&hasT(r,'skora')?.6:1;
+function lvSave(r){if(r.hero.sex!=='m'||!hasT(r,'niezlomny')||r.lv.niez)return false;r.lv.niez=1;chron(r,'Niezłomny: przeżywasz to, czego nie powinno się przeżyć.');return true;}
+function lvCare(r){const p=(hasT(r,'opieka')?.4:0)+(r.hero.sex==='m'&&lvOf(r,'cialo')>=4?.2:0);return p>0&&rr()<p;}
+const lvKotMul=r=>r.hero.sex==='m'?(lvOf(r,'luk')>=4?.75:1):(lvOf(r,'slowo')>=4?.8:1);
+const lvInc=(r,sz)=>(hasT(r,'pogoda')&&sz===2?1.15:1);
+const lvTheft=r=>lvOf(r,'ziemia')>=4?.5:1;
+const lvUnrest=r=>(lvOf(r,'ziemia')>=3?-2:0)+(hasT(r,'wies')?-3:0);
+const lvGuard=r=>hasT(r,'straz')&&(r.guard>0||r.focus==='guard')?1:0;
+const lvSpoil=r=>hasT(r,'spichrz')?.98:.95;
+const lvRumor=r=>hasT(r,'ludzie')?.8:lvOf(r,'oko')>=3?.7:.55;
+const lvTrack=r=>lvOf(r,'oko')>=3?.9:.75;
+const lvAccMin=r=>hasT(r,'ludzie')?1:2;
+const lvTough=r=>lvOf(r,'cialo')>=3;
+const lvLetter=r=>(r.leg&&r.leg.ranga>=3)||lvOf(r,'slowo')>=4||ancHas(r,'glos');
+const lvPet=r=>(lvOf(r,'slowo')>=4?1:0)+(hasT(r,'glos')?1:0);
+
+/* ---------- ciche sceny awansu ---------- */
+const LV_SC={
+ luk:[null,
+  ['Strzała przestaje tańczyć na cięciwie. Leci prosto, choć jeszcze nie tam, gdzie trzeba.','Prosto to już coś.'],
+  ['Na wale za posiadłością trafiasz w deskę trzy razy z rzędu. Ludzie przestają rozmawiać.','Niech patrzą. Niech wiedzą, za kim idą.'],
+  ['Strzelasz z siodła, w kłusie, w słomiany cel po lewej ręce. Koń nie zwalnia. Ty też nie.','Tak walczy się na wschodzie. Tak walczył pradziad.'],
+  ['Wiatr od zatoki znosi strzałę. Poprawiasz dłoń, zanim zdążysz pomyśleć.','Ręka wie pierwsza. Głowa tylko potwierdza.'],
+  ['W Hakacie ktoś przy ogniu opowiada o łuczniku z {wies}. Dopiero po chwili rozumiesz, że o tobie.','Przy murze nie ma sławy. Jest tylko następna strzała.']],
+ cialo:[null,
+  ['Po całym dniu w drodze do Dazaifu zsiadasz z konia bez niczyjej pomocy.','Kiedyś nogi odmawiały.'],
+  ['Nosisz worki do spichrza razem z ludźmi. Wieczorem nie musisz siadać.','Pan, który nosi worek, ma ludzi, którzy nie uciekają.'],
+  ['Ulewa na straży, trzy noce prawie bez snu. Czwartej stoisz tak samo jak pierwszej.','Zimno jest. Ale ja jestem {twardszy|twardsza} niż zimno.'],
+  ['Gorączka po ranie mija szybciej, niż zapowiadał mnich z chramu. Wstajesz po tygodniu.','Ciało pamięta, ile jeszcze musi unieść.'],
+  ['Idziesz pieszo z Higo do Dazaifu i z powrotem prawie bez odpoczynku. Młodsi odpadają jeden po drugim.','Ojciec mówił: droga jest krótka dla tego, kto ma po co wrócić.']],
+ ziemia:[null,
+  ['Zarządca pokazuje ci księgę danin. Rozumiesz połowę. To więcej niż wczoraj.','Ziemia to nie tylko pole. To też liczby.'],
+  ['Po kolorze liści poznajesz, które pole w {wies} pije za mało wody.','Ryż mówi. Trzeba tylko patrzeć.'],
+  ['Przeliczasz spichrz sam, worek po worku. Zgadza się z księgą co do garści — i wiesz, ilu ludzi wyżywi do żniw.','Wojna zaczyna się w spichrzu.'],
+  ['Starszy wsi przychodzi zapytać o siew. Pyta ciebie, nie zarządcę.','Kiedy to się stało?'],
+  ['Patrzysz na chmury nad zatoką i wiesz, czy jutro ludzie pójdą w pole, czy na wał.','Niebo jest jak twarz. Trzeba ją znać od dziecka.']],
+ oko:[null,
+  ['Zauważasz, że koń posłańca z Dazaifu utyka, zanim zauważy to stajenny.','Wystarczyło spojrzeć.'],
+  ['W tłumie w Hakacie poznajesz kupca, który pół roku temu sprzedawał strzały za podwójną cenę.','Ludzie nie wiedzą, że się ich pamięta.'],
+  ['Na piasku przy straży widzisz ślad kilu. Ktoś przybił nocą i odpłynął przed świtem.','Morze zaciera ślady. Ale nie wszystkie i nie od razu.'],
+  ['Zarządca mówi „dobrze”. Słyszysz, że znaczy to „jeszcze nie wiem”.','Słowa to połowa. Reszta jest w rękach.'],
+  ['Wchodzisz do sali w Dazaifu i od razu wiesz, kto się z kim kłócił przed chwilą.','Nic nie umyka. Czasem {wolałbym|wolałabym} nie widzieć.']],
+ slowo:[null,
+  ['Mówisz do pisarza Shōniego pełnym zdaniem, nie patrząc w podłogę.','Ręce mi się nie trzęsą. Tylko trochę.'],
+  ['Liczysz ludzi, konie i kołczany do spisu szybciej niż pisarz. Nie mylisz się ani razu.','On liczy na palcach. Ja w głowie.'],
+  ['{Sam|Sama} piszesz list do krewnych: imiona, daty, kto widział. Pędzel jeszcze się chwieje, ale znaki stoją.','Co nie spisane, tego nie było.'],
+  ['Na naradzie u Shōniego mówisz krótko. Dowódca kiwa głową i robi tak, jak {powiedziałeś|powiedziałaś}.','{Powiedziałem|Powiedziałam} to na głos. Przy wszystkich.'],
+  ['Kiedy mówisz, w sali milkną rozmowy. Nawet pisarze odkładają pędzle.','Słowo waży. Trzeba je nosić ostrożnie.']]};
+const BAT_SC='Pierwsza bitwa nauczyła cię więcej niż lata ćwiczeń.';
+const fem=(r,s)=>s.replace(/\{wies\}/g,r.village).replace(/\{([^|}]*)\|([^}]*)\}/g,(_,m,f)=>r.hero.sex==='f'?f:m);
+function lvScene(r){const it=r.lv&&r.lv.q[0];if(!it)return null;const sc=LV_SC[it.k][it.v];
+ return{k:it.k,v:it.v,t:`${SK_N[it.k]} · ${LV_N[it.k][it.v]}`,d:fem(r,(it.bat?BAT_SC+' ':'')+sc[0]),th:fem(r,sc[1]),tr:(it.v===3||it.v===5)?TRAITS[it.k][it.v]:null};}
+function lvDue(r){return!!(r&&r.lv&&r.lv.q.length&&!r.dead&&r.phase!=='end');}
+function lvChoose(id){const r=G.run,it=r.lv.q.shift();
+ if(it&&(it.v===3||it.v===5)){const ok=TRAITS[it.k][it.v].map(x=>x[0]);if(!ok.includes(id))id=ok[0];
+  r.lv.cechy.push(id);chron(r,`Cecha: ${lvTrait(id)[1]}.`);if(id==='strzal')r.rep=clamp(r.rep+6,0,100);if(id==='list')r.docs++;}
+ if(!r.lv.q.length)_afterReportLv();}
+
+/* ---------- wpięcia ---------- */
+const _newRunLv=newRun;newRun=function(o){_newRunLv(o);lvStart(G.run,parseLeg(o.code));};
+const _execSeasonLv=execSeason;execSeason=function(){const r=G.run;ensureLv(r);const before=r.rep2;_execSeasonLv();const L=r.rep2&&r.rep2!==before?r.rep2.lines:null;lvSeason(r,L);};
+const _afterReportLv=afterReport;afterReport=function(){const r=G.run;if(lvDue(r)){r.phase='lvl';return;}_afterReportLv();};
+const _solvePzLv=solvePz;solvePz=function(){const r=G.run,k=r.pz&&r.pz.k;const t=_solvePzLv();lvXp(r,k==='pack'?{ziemia:1}:{oko:1});return t;};
+const _clueLv=clue;clue=function(r,o){lvXp(r,{oko:1});return _clueLv(r,o);};
+const _petEndLv=petEnd;petEnd=function(r){_petEndLv(r);lvXp(r,{slowo:1});};
+const _legacyLv=legacy;legacy=function(r){ensureLv(r);const s=_legacyLv(r);try{const o=b64d(s.slice(5));o.umiejetnosci=lvLegacy(r);return'ROD2.'+b64e(o);}catch(e){return s;}};
+function lvLegacy(r){const o={};SK.forEach(k=>o[k]=r.lv.l[k]);o.cechy=r.lv.cechy.slice();o.nauka=r.lv.inh.top||null;return o;}
+
 /* ================= WIDOKI ================= */
 let UI={tab:'gra',confirm:null,setup:{sex:'m',name:'',code:''}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -787,7 +1115,7 @@ const SYS={log:['🎒 Nowy system: logistyka wojenna','Wojownik wystawia ludzi, 
  wall:['🧱 Mur i łodzie','Przez 3 pory twój odcinek muru wymaga 3 ryżu i 1 człowieka. Od teraz możesz też kupić łodzie — przydadzą się na morzu.']};
 function viewGame(){const r=G.run;if(!r)return viewSetup();ensureImm(r);if(r.pzOpen&&r.phase==='plan')return viewPuzzle();
  const gap=r.gapT&&['hist','histres','quiet','quietres','plan'].includes(r.phase)?`<div class="card echo"><div class="xs mut">MIJAJĄ LATA · ${seasonLabel(r.s)}</div><p>${esc(r.gapT)}</p></div>`:'';
- return gap+({inter:viewInter,interres:viewInterRes,intro:viewIntro,hist:viewHist,histres:viewHistRes,plan:viewPlan,exp:viewExp,pet:viewPet,report:viewReport,event:viewEvent,evres:viewEvRes,end:viewEnd,quiet:viewQuiet,quietres:viewQuietRes,death:viewDeath,deathres:viewDeathRes}[r.phase]||(()=>''))();}
+ return gap+({inter:viewInter,interres:viewInterRes,intro:viewIntro,hist:viewHist,histres:viewHistRes,plan:viewPlan,exp:viewExp,pet:viewPet,report:viewReport,event:viewEvent,evres:viewEvRes,end:viewEnd,quiet:viewQuiet,quietres:viewQuietRes,lvl:viewLvl,death:viewDeath,deathres:viewDeathRes}[r.phase]||(()=>''))();}
 function viewSetup(){const S=UI.setup,L=parseLeg(S.code||'');return`<div class="card">${IMG('g2_okladka','cover')}<div class="xs mut">SERIA „RÓD” · GRA 2</div><h1>Wiatr z Morza</h1><p class="mut">Kiusiu, 1268–1281. Najazdy mongolskie.</p>
  <p>Jesteś młodą głową drobnego rodu <i>gokenin</i> w prowincji Higo. Nadciągają floty Kubilaja. Wojna obronna nie daje zdobytej ziemi — o nagrodę trzeba walczyć dwa razy: w bitwie i w Kamakurze.</p>
  <h3>Kod dziedzictwa z Gry 1</h3><textarea data-in="code1" placeholder="Wklej kod ROD1.… (bez kodu: ród startowy)">${esc(S.code||'')}</textarea>
@@ -798,11 +1126,11 @@ function viewSetup(){const S=UI.setup,L=parseLeg(S.code||'');return`<div class="
  <button class="btn" data-a="newRun">${L?'Wczytaj ród i zacznij':'Zacznij z rodem startowym'}</button>
  <p class="xs mut" style="margin-top:10px">Partie: ${G.meta.runs} · wygrane: ${G.meta.wins}. Gra zapisuje się po każdym ruchu.</p></div>`;}
 function viewInter(){const r=G.run,L=r.leg;let h=`<div class="card"><div class="xs mut">PRZERYWNIK · 1185–1268</div><h2>Między wojnami</h2>`;
- if(L)h+=`<div class="row"><div style="flex:0 0 auto">${kamonSVG(r.kamon,64)}</div><div style="flex:3"><p class="sm">Przodek <b>${esc(L.boh)}</b> skończył wojnę Genpei jako <b>${esc(L.status)}</b>.${r.items.length?` Pamiątki: ${r.items.map(esc).join(', ')}.`:''}</p>${r.motto?`<p class="xs acc">Motto rodu: „${esc(r.motto)}”</p>`:''}</div></div>${L.lekcje.length?`<p class="xs mut">Lekcja przodka: ${esc(L.lekcje[0])}</p>`:''}`;
+ if(L)h+=`<div class="row"><div style="flex:0 0 auto">${kamonSVG(r.kamon,64)}</div><div style="flex:3"><p class="sm">Przodek <b>${esc(L.boh)}</b> skończył wojnę Genpei jako <b>${esc(L.status)}</b>.${r.items.length?` Pamiątki: ${r.items.map(esc).join(', ')}.`:''}</p>${r.motto?`<p class="xs acc">Motto rodu: „${esc(r.motto)}”</p>`:''}</div></div>${L.lekcje.length?`<p class="xs mut">Lekcja przodka: ${esc(L.lekcje[0])}</p>`:''}${ancSkillsHTML(r)}`;
  else h+=`<p class="sm">Twój ród zaczynał od ludzi Miurów w Sagami. Pradziad służył w wojsku Kamakury.</p>`;
- h+=`<h3>1221 · wojna Jōkyū</h3><p>Były cesarz Go-Toba ogłosił regenta Hōjō Yoshitokiego buntownikiem. Hōjō Masako przypomniała wojownikom wschodu łaskę Yoritomo — i armie Kamakury ruszyły na Kioto. Pod Uji rzeka wezbrała od deszczów. Jak walczył twój pradziad?</p>`+INTER.map((c,i)=>`<button class="choice" data-a="inter" data-v="${i}">${esc(c.l)}<small>${esc(c.s)}</small></button>`).join('');
+ h+=`<h3>1221 · wojna Jōkyū</h3><p>Były cesarz Go-Toba ogłosił regenta Hōjō Yoshitokiego buntownikiem. Hōjō Masako przypomniała wojownikom wschodu łaskę Yoritomo — i armie Kamakury ruszyły na Kioto. Pod Uji rzeka wezbrała od deszczów. Jak walczył twój pradziad?</p>`+INTER.map((c,i)=>{const U=lvAnc(r),hint=U&&c.u?c.u(U):'';return`<button class="choice" data-a="inter" data-v="${i}">${esc(c.l)}<small>${esc(c.s)}${hint?` · <span class="acc">${esc(hint)}</span>`:''}</small></button>`;}).join('');
  return h+'</div>';}
-function viewInterRes(){const r=G.run;return`<div class="card"><h2>Po wojnie Jōkyū</h2><p>${esc(r.interTxt)}</p><p class="sm">Kamakura skonfiskowała ziemie stronników dworu i rozdała je wojownikom wschodu. Twój ród osiadł w Higo, na Kiusiu. Minęły dwa pokolenia.</p><button class="btn" data-a="interNext">Rok 1268 ▶</button></div>`;}
+function viewInterRes(){const r=G.run;return`<div class="card"><h2>Po wojnie Jōkyū</h2><p>${esc(r.interTxt)}</p><p class="sm">Kamakura skonfiskowała ziemie stronników dworu i rozdała je wojownikom wschodu. Twój ród osiadł w Higo, na Kiusiu. Minęły dwa pokolenia.</p>${r.lv&&r.lv.inh.lines.length?`<h3>Co ród przechował</h3>${r.lv.inh.lines.map(l=>`<p class="sm">• ${esc(l)}</p>`).join('')}<p class="xs mut">Twoje umiejętności zobaczysz w zakładce Ród.</p>`:''}<button class="btn" data-a="interNext">Rok 1268 ▶</button></div>`;}
 function viewIntro(){const r=G.run;let h=`<div class="card"><div class="xs mut">1268 · ${esc(r.village.toUpperCase())}, HIGO</div><h2>Głowa rodu</h2><p>Ojciec umarł, ród jest twój. Masz małą posiadłość, ${r.men} ludzi, ${r.horses} ${r.horses===1?'konia':'konie'} i ${Math.floor(r.rice)} miar ryżu w spichrzu. Jesteś gokeninem — wasalem Kamakury. Twój dowódca to Shōni z Dazaifu.</p>${IMG('g2_bohater')}${kyushuSVG(r)}</div>`;
  if(r.anc&&r.anc.length)h+=`<div class="card echo"><h2>🕯️ Przodkowie z Gry 1</h2>${r.anc.map(d=>`<p class="sm">${esc(d.imie||'?')}${d.kto?' — '+esc(d.kto):''}${d.pamiatka?' · 🎴 '+esc(d.pamiatka):''}</p>`).join('')}${r.ancM?`<p>${esc(r.ancM.st)}</p>`:''}</div>`;
  h+=`<div class="card"><h2>🌾 Wybierz zarządcę</h2><p class="sm">Pole i daniny prowadzisz już przez zarządcę (daikan). Ty wyznaczasz politykę — on dba o szczegóły. Zarządcę wybierasz raz.</p>${STEWARDS.map((s,i)=>`<button class="choice ${r.steward&&r.steward.n===s.n?'on':''}" data-a="stew" data-v="${i}">${esc(s.n)} — ${s.t}<small>${esc(s.d)}</small></button>`).join('')}</div>`;
@@ -831,7 +1159,7 @@ function viewPlan(){const r=G.run,fc=forecast(),st=r.steward,away=r.hero.away;
  if(r.unl.guard){h+=`<div class="card"><h2>⛩ Straż na wybrzeżu</h2><div class="row"><div style="flex:3">Wysyłasz: <b>${Math.min(r.guard,guardMax(r))}</b> · wymagane: <b>${fc.q}</b>${r.focus==='guard'&&!away?' · ty: +2':''}</div><button class="chip" style="flex:0 0 44px" data-a="guard" data-v="-1">−</button><button class="chip" style="flex:0 0 44px" data-a="guard" data-v="1" ${r.guard>=guardMax(r)?'disabled':''}>+</button></div>`;
   if(wallTurn(r))h+=`<div class="row" style="margin-top:8px"><div style="flex:3">🧱 Odcinek muru: ${r.wall}/3 · koszt 3 ryżu + 1 człowiek</div><button class="chip ${r.wallOn?'on':''}" style="flex:0 0 auto" data-a="wall">${r.wallOn?'Budujemy':'Wstrzymane'}</button></div>`;
   h+=`</div>`;}
- if(!away){const FF=Object.assign({},FOCUS,r.hero.sex==='f'?FOCUS_F:{});h+=`<div class="card"><h2>Ty w tej porze</h2><p class="xs mut">Jedna sprawa osobiście. Resztę delegujesz.</p><div class="chips">${Object.keys(FF).filter(k=>k!=='guard'||r.unl.guard).map(k=>`<button class="chip ${r.focus===k?'on':''}" data-a="focus" data-v="${k}">${FF[k].i} ${FF[k].n}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${(FF[r.focus]||FF.estate).d}</p></div>`;}
+ if(!away){const FF=Object.assign({},FOCUS,r.hero.sex==='f'?FOCUS_F:{});h+=`<div class="card"><h2>Ty w tej porze</h2><p class="xs mut">Jedna sprawa osobiście. Resztę delegujesz.</p><div class="chips">${Object.keys(FF).filter(k=>k!=='guard'||r.unl.guard).map(k=>`<button class="chip ${r.focus===k?'on':''}" data-a="focus" data-v="${k}">${FF[k].i} ${FF[k].n}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${(FF[r.focus]||FF.estate).d}</p></div>`;h+=eveCard(r);}
  const warn=[];if(r.rice+fc.inc-fc.up<0)warn.push('Zabraknie ryżu — ludzie odejdą!');if(r.unl.guard&&fc.sent<fc.q)warn.push(`Za mało ludzi na straży (${fc.sent}/${fc.q}).`);if(wallTurn(r)&&(!r.wallOn||r.rice<3))warn.push('Mur nie postąpi.');if(r.estate.unrest>=60)warn.push('Wieś blisko buntu.');
  h+=`<div class="card"><div class="${warn.length?'warn':'ok'}">${warn.length?warn.map(w=>'⚠️ '+w).join('<br>'):'Plan wygląda dobrze.'}</div><button class="btn" data-a="exec">Przeżyj tę porę ▶</button></div>`;
  if(r.pz&&!away){const z=r.pz;h+=`<div class="card"><h2>🧩 Trening umysłu</h2>${z.done?`<p class="${z.win?'good':'mut'}">${z.win?'Zaliczony ✔':'Na tę porę koniec.'}</p>`:`<p><b>${PZ[z.k].n}</b> <span class="tag">${PZ[z.k].k}</span></p><p class="xs mut">Nagroda: ${PZ[z.k].r}</p><button class="btn2" data-a="pzOpen">Otwórz ›</button>`}</div>`;}
@@ -843,7 +1171,7 @@ function viewPlan(){const r=G.run,fc=forecast(),st=r.steward,away=r.hero.away;
 function viewExp(){const r=G.run,st=expStep(),E=EXP[r.ex.id];let h=`<div class="card"><div class="xs mut">BITWA · ${esc(E.n.toUpperCase())}</div>`;
  if(r.ex.last)h+=nl(r.ex.last).replace('<p class=""','<p class="sm acc"');
  if(st.merit)h+=`<h2>Raport o służbie (gunchūjō)</h2><p>${T(r,'Po walce dowódca spisuje zasługi. Czyn trzeba potwierdzić świadkiem.','Zastępca wraca. Spisujesz raport dla dowódcy. Czyn trzeba potwierdzić świadkiem.')}</p>`+[['Opisz dokładnie, ze świadkiem','Prawda'],['Dodaj coś od siebie — kto sprawdzi?','Więcej zasług… jeśli się nie wyda'],['Wpisz też towarzysza, który cię osłaniał','Mniej dla ciebie, ale pewny świadek']].map(([l,s],i)=>`<button class="choice" data-a="exp" data-v="${i}">${l}<small>${s}</small></button>`).join('');
- else h+=`${st.img?IMG(st.img):''}<p>${esc(st.d(r))}</p>${st.th?thought(st.th(r)):''}${st.timed?timerBar('exp'):''}`+st.ch.map((c,i)=>`<button class="choice" data-a="exp" data-v="${i}">${esc(lbl(c.l,r))}${c.s?`<small>${esc(lbl(c.s,r))}</small>`:''}</button>`).join('');
+ else h+=`${st.img?IMG(st.img):''}<p>${esc(st.d(r))}</p>${st.th?thought(st.th(r)):''}${st.timed?timerBar('exp'):''}`+st.ch.map((c,i)=>`<button class="choice" data-a="exp" data-v="${i}" ${c.need&&!c.need(r)?'disabled':''}>${esc(lbl(c.l,r))}${c.s?`<small>${esc(lbl(c.s,r))}</small>`:''}</button>`).join('');
  return h+'</div>';}
 function viewPet(){const r=G.run,p=r.pet,st=petStep();let h=`<div class="card"><div class="xs mut">KAMAKURA · PETYCJA</div>`;
  if(p.last)h+=`<p class="sm acc">${esc(p.last)}</p>`;
@@ -876,12 +1204,12 @@ function viewMap(){const r=G.run;if(!r||!r.steward)return`<div class="card"><p c
  return`<div class="card"><h2>🌊 Zatoka Hakata</h2>${IMG('g2_mapa_hakata')}${hakataSVG(r)}<p class="xs mut">Mgła wojny: widzisz miejsca, o których wiesz. ⭐ = twój spisany czyn. Dotknij punktu.</p></div><div class="card"><h2>🗺 Kiusiu</h2>${kyushuSVG(r)}</div>${r.jsSeen.length>1||r.pet?`<div class="card"><h2>🗾 Droga do Kamakury</h2>${japanSVG(r)}</div>`:''}`;}
 function viewRod(){const r=G.run;if(!r)return`<div class="card"><p class="mut">Ród pojawi się po rozpoczęciu gry.</p></div>`;const rk=r.hero.rank;
  const next=['Spisany czyn w bitwie + reputacja ≥40 → dowódca wpisze cię na listę (1275).','Nagroda z Kamakury: petycja u Adachiego (1275) albo na koniec zasługa ≥'+ZAS2+' i reputacja ≥28.',`Nadanie (jitō): udana petycja albo na koniec zasługa ≥70, reputacja ≥55 i czyn z 1281. Teraz: ${r.zas} / ${r.rep}.`,'Najwyższa pozycja możliwa dla drobnego gokenina.'][rk];
- let h=`<div class="card"><div class="row"><div style="flex:0 0 auto">${kamonSVG(r.kamon,72)}</div><div style="flex:3"><h2 style="margin:0">${esc(r.hero.n)}</h2><div class="sm">${esc(rankName(r))}</div><div class="xs mut">${skillName(r)}: ${r.hero.bow}/5 · posiadłość ${r.estate.lvl.toFixed(2)}</div></div></div>
-  <h3>Droga awansu</h3><div class="chips">${(r.hero.sex==='f'?RANKS_F:RANKS_M).map((n,i)=>`<span class="chip ${i===rk?'on':''}" style="${i>rk?'opacity:.5':''}">${i+1}. ${n}</span>`).join('')}</div><p class="sm" style="margin-top:8px">${next}</p></div>`;
+ let h=`<div class="card"><div class="row"><div style="flex:0 0 auto">${kamonSVG(r.kamon,72)}</div><div style="flex:3"><h2 style="margin:0">${esc(r.hero.n)}</h2><div class="sm">${esc(rankName(r))}</div><div class="xs mut">${ensureLv(r),ageOf(r)} lat · posiadłość ${r.estate.lvl.toFixed(2)}</div></div></div>
+  <h3>Droga awansu</h3><div class="chips">${(r.hero.sex==='f'?RANKS_F:RANKS_M).map((n,i)=>`<span class="chip ${i===rk?'on':''}" style="${i>rk?'opacity:.5':''}">${i+1}. ${n}</span>`).join('')}</div><p class="sm" style="margin-top:8px">${next}</p></div>`+skillsCard(r);
  h+=`<div class="card"><h2>📜 Czyny i pisma</h2>${r.deeds.length?r.deeds.map(d=>d.doc?`<p class="sm">✔ <b>${esc(d.b)}</b>: ${esc(d.place)}, ${esc(d.d)} · świadek: ${esc(d.wit||'brak')} · dowódca: ${esc(d.cmd)} · zasługa ${d.val}</p>`:`<p class="sm">• <b>${esc(d.b)}</b> — brak pisma. Wybierz „Pisma i świadkowie”, by mieć zapis.</p>`).join(''):'<p class="sm mut">Brak spisanych czynów.</p>'}<p class="xs mut">Pisma: ${r.docs}</p></div>`;
  if(r.leg)h+=`<div class="card"><h2>Przodek</h2><p class="sm">${esc(r.leg.boh)} — ${esc(r.leg.status)} (Gra 1).</p>${r.leg.lekcje.map(l=>`<p class="xs mut">• ${esc(l)}</p>`).join('')}</div>`;
  if(r.items.length)h+=`<div class="card"><h2>Pamiątki rodowe</h2>${r.items.map(i=>`<p class="sm">🎴 ${esc(i)}</p>`).join('')}</div>`;
- h+=`<div class="card"><h2>📜 Kronika rodu</h2>${r.chron.slice().reverse().map(c=>`<p class="sm"><span class="mut xs">${seasonLabel(c.s)}</span><br>${esc(c.t)}</p>`).join('')}</div>`;
+ h+=mystCard(r);h+=`<div class="card"><h2>📜 Kronika rodu</h2>${r.chron.slice().reverse().map(c=>`<p class="sm"><span class="mut xs">${seasonLabel(c.s)}</span><br>${esc(c.t)}</p>`).join('')}</div>`;
  if(!r.kamonLock)h+=`<div class="card"><h2>Znak rodu</h2>${kamonEditor(r)}</div>`;
  return h;}
 function viewHQ(){const s=getSlots();let h=`<div class="card"><h2>💾 Zapis i odczyt</h2><p class="xs mut">Gra zapisuje się sama po każdym ruchu. Masz też sloty i kod zapisu.</p>`;
@@ -936,7 +1264,7 @@ const A={
  hist:v=>{histDone(v===''?null:+v);toTop();},
  histNext:()=>{goAfter(G.run);toTop();},
  quiet:v=>{if(!quietChoose(+v))toast('Nie stać cię na to.');toTop();},
- qNext:()=>{const r=G.run;r.phase='plan';toTop();},
+ qNext:()=>{const r=G.run;r.phase=planOrQuiet(r);flushDeath(r);toTop();},
  fw:v=>{farewell(v);toTop();},
  dNext:()=>{deathNext();toTop();},
  noLim:()=>{G.meta.noLimit=!G.meta.noLimit;toast(G.meta.noLimit?'Wybory bez limitu czasu.':'Wybory na czas włączone (10 s).');},
@@ -945,6 +1273,8 @@ const A={
  guard:v=>{const r=G.run;r.guard=clamp((r.guard||0)+ +v,0,guardMax(r));},
  wall:()=>{G.run.wallOn=G.run.wallOn?0:1;},
  focus:v=>{G.run.focus=v;},
+ eve:v=>{ensureLv(G.run);G.run.lv.eve=v;},
+ lvPick:v=>{lvChoose(v||null);toTop();},
  roz:v=>{const t=useRoz(v);if(t)toast(t);},
  exec:()=>{execSeason();toTop();},
  own:v=>{ownChoice(v==='me');},
@@ -1016,8 +1346,8 @@ const PORT={kotaro:'g2_kotaro',gonza:'g2_gonza',szw:'g2_szwagier'};
 function portrait(k,n,dead){const f=PORT[k];return f&&IMG_HAVE.includes(f)?`<img class="pt ${dead?'dead':''}" src="${f}.webp" alt="">`:`<div class="pt ${dead?'dead':''}">${esc((n||'?')[0])}</div>`;}
 const hearts=b=>`<span class="hearts" title="więź">${'♥'.repeat(b)}${'♡'.repeat(3-b)}</span>`;
 function viewQuiet(){const r=G.run,q=quietFor(r);if(!q){r.phase='plan';return viewPlan();}
- return`<div class="card"><div class="xs mut">CICHA CHWILA · ${seasonLabel(r.s)}</div><h2>${esc(q.t)}</h2>${q.img?IMG(q.img):''}<p>${esc(q.d(r))}</p>${q.th?thought(q.th(r)):''}${q.ch.map((c,i)=>{const dis=c.need&&!c.need(r);return`<button class="choice" data-a="quiet" data-v="${i}" ${dis?'disabled':''}>${esc(qLabel(c,r))}${c.s?`<small>${esc(c.s)}</small>`:''}</button>`;}).join('')}</div>`;}
-function viewQuietRes(){const r=G.run;return`<div class="card"><h2>${esc(r.qRes.t)}</h2><p>${esc(r.qRes.txt)}</p><button class="btn" data-a="qNext">Do pracy ▶</button></div>`;}
+ return`<div class="card"><div class="xs mut">${q.lab||'CICHA CHWILA'} · ${seasonLabel(r.s)}</div><h2>${esc(q.t)}</h2>${q.img?IMG(q.img):''}${esc(q.d(r)).split('\n\n').map(t=>`<p>${t}</p>`).join('')}${q.th?thought(q.th(r)):''}${q.ch.map((c,i)=>{const dis=c.need&&!c.need(r);return`<button class="choice" data-a="quiet" data-v="${i}" ${dis?'disabled':''}>${esc(qLabel(c,r))}${c.s?`<small>${esc(c.s)}</small>`:''}</button>`;}).join('')}</div>`;}
+function viewQuietRes(){const r=G.run;return`<div class="card"><h2>${esc(r.qRes.t)}</h2>${nl(r.qRes.txt)}<button class="btn" data-a="qNext">Do pracy ▶</button></div>`;}
 function viewDeath(){const r=G.run,d=curDeath(r);if(!d){deathNext();return viewGame();}const S=SCENE[d.who](r);
  return`<div class="card"><div class="xs mut">${esc(d.how.toUpperCase())}</div><div class="row" style="margin:6px 0"><div style="flex:0 0 auto">${portrait(d.who,d.n,1)}</div><h2 style="flex:3;margin:0">${esc(d.n)}</h2></div>${S.img?IMG(S.img):''}<p>${esc(S.m)}</p>${thought(S.th)}
  <h3>Jak się pożegnasz?</h3>${farewells(r,d).map(([k,l,s])=>`<button class="choice" data-a="fw" data-v="${k}">${esc(l)}<small>${esc(s)}</small></button>`).join('')}</div>`;}
@@ -1030,15 +1360,32 @@ function viewPam(){const r=G.run,M=G.meta.mem;
   h+=M.lost.length?M.lost.map(d=>`<div class="mem"><div class="row"><div style="flex:0 0 auto">${portrait(d.who,d.n,1)}</div><div style="flex:3"><b>${esc(d.n)}</b> <span class="tag">${esc(d.role)}</span><div class="xs mut">${esc(d.how)}</div>${d.item?`<div class="xs">🎴 ${esc(d.item)}</div>`:''}</div></div></div>`).join(''):'<p class="good">Wszyscy przeżyli.</p>';
   h+='</div>';
   if(M.what.length)h+=`<div class="card"><h2>Co mogłem zrobić</h2>${M.what.map(w=>`<h3>${esc(w.n)}</h3>${w.w.map(x=>`<p class="wi"><span class="${x.ok?'good':'bad'}">${x.ok?'✓':'✗'}</span> ${esc(x.t)}</p>`).join('')}`).join('')}<p class="xs mut">Los ma najwyżej 20% udziału. Resztę decydowały twoje wcześniejsze wybory.</p></div>`;
-  h+=ancCard(M.anc);if(r&&r.chap)h+=chapList(r);return h;}
+  h+=mystEnd(M);h+=ancCard(M.anc);if(r&&r.chap)h+=chapList(r);return h;}
  const C=r.comp,ppl=[['kotaro','Kotarō','młody sługa, syn sługi ojca',C.kotaro,r.s>=3],['gonza','Gonza','stary sługa ojca, niesie chorągiew',C.gonza,1],['szw',SZW,'szwagier, brat '+(r.hero.sex==='f'?'męża':'żony')+' — świadek',C.szw,1],['sp',r.sp.n,spW(r)+(r.sp.child?', syn '+r.sp.child:''),C.sp,1]];
  let h=`<div class="card"><h2>🕯️ Pamięć rodu</h2><p class="xs mut">Więź rośnie w cichych chwilach. Zmienia to, jak ludzie odchodzą — i czy w ogóle.</p>`;
  ppl.forEach(([k,n,role,c,show])=>{if(!show)return;h+=memRow(k,n,role,c,r.lost.find(x=>x.who===k));});
  h+=`<p class="xs mut" style="margin-top:10px">„Co mogłem zrobić” odsłoni się po końcu gry.</p></div>`;
- return h+ancCard(r.anc)+chapList(r);}
+ ensureMyst(r);return h+(r.my.off?'':serceCard(r.my.ch))+ancCard(r.anc)+chapList(r);}
 function chapList(r){const ks=Object.keys(r.chap||{});if(!ks.length)return'';return`<div class="card"><h2>Schematy bitew</h2>${ks.map(k=>`<h3>${esc(EXP[k].n)}</h3>${chapterHTML(r,k)}`).join('')}</div>`;}
 
 if(typeof document!=='undefined'&&document.getElementById('main'))boot();
+
+/* ---------- widoki rozwoju postaci ---------- */
+const dots=v=>`<span style="letter-spacing:2px">${'●'.repeat(v)}${'○'.repeat(5-v)}</span>`;
+function skillsCard(r){ensureLv(r);const l=r.lv;
+ return`<div class="card"><h2>🧭 Umiejętności</h2><p class="xs mut">Wiek: ${ageOf(r)} lat. Rosną od tego, co robisz: praca, wieczory, bitwy, śledztwo, pisma. Otwierają opcje — rangi nie dają.</p>${SK.map(k=>`<div class="row" style="margin:4px 0"><div style="flex:2"><b>${SK_I[k]} ${SK_N[k]}</b>${k===gateK(r)?' <span class="tag">'+(r.hero.sex==='f'?'rozkazy':'bitwa')+'</span>':''}</div><div style="flex:3" class="sm">${dots(l.l[k])}<br><span class="xs mut">${esc(LV_N[k][l.l[k]])}</span></div></div>`).join('')}
+ ${l.cechy.length?`<h3>Cechy</h3>${l.cechy.map(id=>{const t=lvTrait(id);return`<p class="sm">✦ <b>${esc(t[1])}</b> — ${esc(t[2])}</p>`;}).join('')}`:''}
+ ${l.inh.lines.length?`<h3>Po przodku</h3>${l.inh.lines.map(x=>`<p class="xs">• ${esc(x)}</p>`).join('')}`:''}
+ ${!l.bat?'<p class="xs mut">Łuk i Ciało na najwyższym poziomie dopiero po pierwszej bitwie.</p>':''}</div>`;}
+function ancSkillsHTML(r){const U=lvAnc(r);if(!U)return'';
+ return`<h3>Co ${ancF(r)?'umiała':'umiał'} ${esc(r.leg.boh)}</h3><p class="xs">${SK.map(k=>`${SK_I[k]} ${SK_N[k]} ${dots(Math.min(5,U[k]||0))}`).join('<br>')}</p>${(U.cechy||[]).length?`<p class="xs acc">Cechy: ${(U.cechy||[]).map(id=>{return esc(G1TR[id]||(lvTrait(id)||[0,id])[1]);}).join(', ')}</p>`:''}<p class="xs mut">W 1221 ${esc(r.leg.boh)} ${ancF(r)?'miała':'miał'} 54 lata. Od tego, co ${ancF(r)?'umiała':'umiał'}, zależy los rodu pod Uji.</p>`;}
+function eveCard(r){ensureLv(r);const o=lvEveOpts(r);if(o.length<2)return'';const E=EVE(r),cur=o.includes(r.lv.eve)?r.lv.eve:'sam';
+ return`<div class="card"><h2>🌙 Wieczory</h2><p class="xs mut">Z kim spędzasz wieczory tej pory. Uczysz się od nich — i oni od ciebie.</p><div class="chips">${o.map(k=>`<button class="chip ${cur===k?'on':''}" data-a="eve" data-v="${k}">${esc(E[k].n)}</button>`).join('')}</div><p class="xs" style="margin-top:6px">${esc(E[cur].s)}</p></div>`;}
+function viewLvl(){const r=G.run,sc=lvScene(r);if(!sc){_afterReportLv();return viewGame();}
+ let h=`<div class="card"><div class="xs mut">CICHA CHWILA · ${seasonLabel(r.s)}</div><h2>${SK_I[sc.k]} ${esc(sc.t)}</h2><p>${esc(sc.d)}</p>${thought(sc.th)}`;
+ if(sc.tr)h+=`<h3>Wybierz cechę</h3>`+sc.tr.map(t=>`<button class="choice" data-a="lvPick" data-v="${t[0]}">${esc(t[1])}<small>${esc(t[2])}</small></button>`).join('');
+ else h+=`<button class="btn" data-a="lvPick" data-v="">Dalej ▶</button>`;
+ return h+'</div>';}
 
 </script>
 </body>
