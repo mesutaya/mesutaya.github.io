@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head><link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14110f">
+<title>Ziemia i Łuk — RÓD, Gra 1 (1180–1185)</title>
+<meta name="claude:search" content="Gra strategiczna na telefon o chłopskiej rodzinie w średniowiecznej Japonii w czasie wojny Genpei. Planujesz pracę w polu i służbę u pana, rozwijasz umiejętności bohatera, wyruszasz na wyprawy i rozwiązujesz rodzinną tajemnicę. Ciemny, malarski styl z mapami i scenami jak ze zwojów emaki.">
+<style>
+:root{--bg:#14110f;--card:#1e1a17;--card2:#29231f;--line:#3a322b;--tx:#eee6d8;--mut:#a39a8c;--acc:#c9a227;--good:#7aa36a;--bad:#d0654d;--blue:#6b8fb3;--vio:#b5523b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+header{position:sticky;top:0;z-index:5;background:rgba(20,17,15,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:8px 10px}
+.hrow{display:flex;align-items:center;gap:4px}
+.logo{font-weight:800;letter-spacing:.08em;font-size:11px;color:var(--acc);margin-right:auto;white-space:nowrap}
+.stat{font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 6px;white-space:nowrap}
+.stat b{font-variant-numeric:tabular-nums}
+.qs{border:1px solid var(--acc);color:var(--acc);background:none;border-radius:999px;padding:3px 8px;font-size:12px}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:25px;margin:4px 0 6px;letter-spacing:.02em;font-family:Georgia,"Times New Roman",serif}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:13px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+p{margin:6px 0}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.acc{color:var(--acc)}.good{color:var(--good)}.bad{color:var(--bad)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;background:var(--acc);color:#1d1606;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;margin-top:10px}
+.btn2{display:block;width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:600;margin-top:8px;text-align:left}
+.btn2:disabled,.btn:disabled,.choice:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 11px;font-size:13px;min-height:36px}
+.chip.on{background:var(--acc);color:#1d1606;border-color:var(--acc);font-weight:700}
+.chip.pri.on{background:var(--vio);border-color:var(--vio);color:#fff}
+.mem{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.mem:first-child{border:0;margin:0;padding:0}
+.bar{height:6px;background:#332b25;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--good)}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px;color:var(--mut)}
+.graph{overflow:hidden}
+.prin{border-left:3px solid var(--vio);padding:6px 0 6px 10px;margin:8px 0}
+.log p{margin:4px 0;font-size:14px}
+.choice{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:8px;font-size:15px}
+.choice small{display:block;color:var(--mut);margin-top:3px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(24,20,17,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:9px 2px 11px;color:var(--mut);font-size:11px;font-weight:600}
+nav button span{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#352d27;color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+textarea,input[type=text]{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+textarea{min-height:80px}
+.grid{display:grid;gap:5px;margin:10px auto;touch-action:manipulation}
+.cell{aspect-ratio:1;border-radius:8px;background:#2c2622;border:1px solid var(--line)}
+.cell.lit{background:#e07b39;box-shadow:0 0 14px rgba(224,123,57,.7)}
+.cell.flash{background:var(--blue);box-shadow:0 0 16px rgba(107,143,179,.8)}
+.peg{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;color:#111;margin-right:4px}
+.fb{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px}
+.tray{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.piece{padding:6px;border:2px solid transparent;border-radius:10px;background:var(--card2)}.piece.sel{border-color:var(--acc)}
+.pg{display:grid;gap:2px}.pg i{width:16px;height:16px;border-radius:3px;display:block}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.check:first-of-type{border:0}
+.box{width:26px;height:26px;flex:0 0 26px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800}
+.box.on{background:var(--good);border-color:var(--good);color:#0c1a12}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpi div{background:var(--card2);border-radius:10px;padding:8px 4px}.kpi b{display:block;font-size:20px}
+.warn{background:rgba(208,101,77,.12);border:1px solid rgba(208,101,77,.4);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.ok{background:rgba(122,163,106,.12);border:1px solid rgba(122,163,106,.4);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+svg text{user-select:none}
+.th{font-style:italic;color:#e3d6bf;border-left:2px solid var(--acc);padding:2px 0 2px 10px;margin:10px 0}
+img.scene,img.cover{display:block;width:100%;border-radius:10px;margin:6px 0 10px;background:#221d19}
+img.cover{aspect-ratio:2/3;object-fit:cover}img.hero{display:block;width:62%;max-width:260px;aspect-ratio:1;object-fit:cover;border-radius:50%;margin:6px auto 10px;border:2px solid var(--line)}img.scene{aspect-ratio:3/2;object-fit:cover}
+.pt{width:56px;height:56px;flex:0 0 56px;border-radius:50%;object-fit:cover;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;color:var(--acc)}
+.pt.dead{filter:grayscale(1);opacity:.75}
+.tmr{height:6px;background:#332b25;border-radius:6px;overflow:hidden;margin:10px 0 2px}.tmr i{display:block;height:100%;width:100%;background:var(--bad);transition:width .1s linear}
+.echo{border-color:#5a4a3a;background:#1a1613}.echo p{font-style:italic;color:#d9cdb8}
+.chap{margin-top:4px}.crow{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.carr{text-align:center;color:var(--mut);font-size:12px;line-height:1.2}
+.cn{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--mut);background:var(--card2);max-width:100%}
+.cn.my{background:var(--acc);color:#1d1606;border-color:var(--acc);font-weight:700}.cn.fd{color:var(--tx)}
+.hearts{color:var(--bad);letter-spacing:2px;font-size:13px}
+.wi{font-size:13px;margin:3px 0}.wi .good,.wi .bad{font-weight:800}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="main"></main>
+<nav id="tabs">
+ <button data-a="tab" data-v="gra"><span>🌾</span>Pora</button>
+ <button data-a="tab" data-v="mapa"><span>🗺️</span>Mapy</button>
+ <button data-a="tab" data-v="rod"><span>🏮</span>Ród</button>
+ <button data-a="tab" data-v="pam"><span>🕯️</span>Pamięć</button>
+ <button data-a="tab" data-v="life"><span>🌅</span>Życie</button>
+ <button data-a="tab" data-v="hq"><span>💾</span>Zapis</button>
+</nav>
+<div id="toast"></div>
+<script>
+'use strict';
+/*JS*/
+</script>
+</body>
+</html>
