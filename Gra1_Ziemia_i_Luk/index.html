@@ -45,6 +45,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(24,20,17,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;padding:9px 2px 11px;color:var(--mut);font-size:11px;font-weight:600}
 nav button span{display:block;font-size:20px;line-height:1.2}nav button.on{color:var(--acc)}
+nav button{position:relative}nav button.new span::after{content:'';position:absolute;top:6px;margin-left:2px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.newt{border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#352d27;color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 textarea,input[type=text]{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
@@ -1178,12 +1180,25 @@ function japanSVG(r){const g=GEO.jp;const P=(a,b)=>proj(g,a,b);
 
 /* ---------- elementy ---------- */
 function header(){const r=G.run;let h=`<div class="hrow"><span class="logo">ZIEMIA I ŁUK</span>`;
- if(r&&r.phase!=='end'&&r.phase!=='intro'){h+=`<span class="stat">${SEAS_I[r.s%4]} <b>${yearOf(r.s)}</b></span><span class="stat">🌾<b class="${r.rice<6?'bad':''}">${Math.floor(r.rice)}</b></span><span class="stat">🏯<b class="${r.laska<25?'bad':''}">${r.laska}</b></span><span class="stat">⭐<b>${r.zas}</b></span>${r.unl.roz?`<span class="stat">🧠<b>${r.roz}</b></span>`:''}`;}
+ if(r&&r.phase!=='end'&&r.phase!=='intro'){h+=`<span class="stat">${SEAS_I[r.s%4]} <b>${yearOf(r.s)}</b></span><span class="stat">🌾<b class="${r.rice<6?'bad':''}">${Math.floor(r.rice)}</b></span>${r.unl.duty?`<span class="stat">🏯<b class="${r.laska<25?'bad':''}">${r.laska}</b></span><span class="stat">⭐<b>${r.zas}</b></span>`:''}${r.unl.roz?`<span class="stat">🧠<b>${r.roz}</b></span>`:''}`;}
  else h+=`<span class="stat">⚡ Dyscyplina <b>${G.meta.disc}</b></span>`;
  return h+`<button class="qs" data-a="qsave" aria-label="Szybki zapis">💾</button></div>`;}
 function memCard(r,m){const a=r.assign[m.id];return`<b>${esc(m.n)}</b><span class="tag">${esc(m.role)}</span>${m.sick?'<span class="tag bad">chory</span>':''}${!m.alive?'<span class="tag bad">nie żyje</span>':''}<div class="xs mut">Praca: ${(base(r,m)*eff(m.e)).toFixed(1)} · siły ${m.e}</div><div class="bar"><i style="width:${m.e}%;background:${m.e<30?'var(--bad)':m.e<60?'var(--acc)':'var(--good)'}"></i></div>`;}
 function mentorBox(r,i){const P=PR[i%PR.length];return`<div class="prin"><b>${P[0]}</b><br><span class="sm">${r?`Stary ${esc(r.mentor)}: `:''}„${P[1]}”</span></div><p class="xs mut">W grze: ${P[2]}</p>`;}
 
+/* ---------- stopniowe wprowadzanie zakładek ---------- */
+const TAB_UNL=[
+ {k:'rod',s:1,i:'🏮',n:'Ród',t:'Twoja rodzina, pan i droga awansu. Tu widać też, czego się uczysz i jak rośniesz.'},
+ {k:'mapa',s:2,i:'🗺️',n:'Mapy',t:'Wieś, Sagami i cała Japonia. Mapa odsłania się razem z wojną. Złota lupa oznacza miejsca śladów.'},
+ {k:'pam',s:3,i:'🕯️',n:'Pamięć',t:'Ludzie, których spotkałeś, i ci, których straciłeś. Po każdej wyprawie także jej schemat.'},
+ {k:'life',s:4,i:'🌅',n:'Życie',t:'Trening poza grą: plan dnia i misje. Dyscyplina z prawdziwego życia daje drobną premię w grze.'}];
+function tabOn(k){const r=G.run;if(k==='gra'||k==='hq')return true;const d=TAB_UNL.find(x=>x.k===k);
+ if(!r)return k==='life'?G.meta.disc>0:k==='pam'?!!G.meta.mem:false;
+ return r.phase==='end'||r.s>=d.s||(k==='pam'&&r.lost&&r.lost.length>0);}
+function ensureTabs(r){if(r&&!r.seenT)r.seenT=TAB_UNL.filter(d=>r.s>d.s).map(d=>d.k);}
+function newTabs(r){ensureTabs(r);return TAB_UNL.filter(d=>tabOn(d.k)&&!r.seenT.includes(d.k));}
+function newTabCard(r){const n=newTabs(r);if(!n.length)return'';const d=n[0];
+ return`<div class="card newt"><div class="xs mut">NOWE</div><h3 style="margin-top:4px">${d.i} Zakładka „${d.n}”</h3><p class="sm">${d.t}</p><div class="row"><button class="btn" data-a="tab" data-v="${d.k}">Zobacz</button><button class="btn2" data-a="tabLater" data-v="${d.k}">Później</button></div></div>`;}
 function viewGame(){const r=G.run;
  if(!r)return viewSetup();ensureImm(r);
  if(r.pzOpen&&r.phase==='plan')return viewPuzzle();
@@ -1218,7 +1233,7 @@ function viewBrief(){const r=G.run;return`<div class="card"><div class="xs mut">
  <div class="card"><h2>📜 Polecenia zarządcy — zapamiętaj</h2><p class="xs mut">Ktoś o nie kiedyś zapyta.</p>${r.intel.map(x=>`<p>• ${esc(x.f)}</p>`).join('')}<button class="btn" data-a="briefOk">${T(r,'Zapamiętałem','Zapamiętałam')}</button></div>`;}
 function viewPlan(){const r=G.run,fc=forecast(),sz=r.s%4,ws=present(r);
  const actsAll=['field','lord','forest','craft','bow'].filter(a=>ws.some(m=>acts(r,m).includes(a)));
- let h=`<div class="card"><div class="row"><h2 style="flex:3">${SEAS_I[sz]} ${seasonLabel(r.s)}</h2><span class="tag" style="flex:0 0 auto">${esc(rankName(r))}</span></div>`;
+ let h=newTabCard(r)+`<div class="card"><div class="row"><h2 style="flex:3">${SEAS_I[sz]} ${seasonLabel(r.s)}</h2><span class="tag" style="flex:0 0 auto">${esc(rankName(r))}</span></div>`;
  h+=`<p class="sm">${['Wiosna: orka i rozsadniki, a pod koniec pory sadzenie ryżu (taue). Na każde poletko 2 miary ziarna.','Lato: pielenie i woda. Od tego zależy, ile ryż urośnie.','Jesień: żniwa i danina dla pana. Potem zdecydujesz o ziarnie siewnym.','Zima: drewno na opał (las ≥2), słoma, naprawy. Pole odpoczywa.'][sz]}</p>`;
  h+=`<div class="kpi"><div><b>${fc.fneed?fc.fneed:'—'}</b><span class="xs mut">praca w polu</span></div><div><b>${fc.duty||'—'}</b><span class="xs mut">służba</span></div><div><b>${fc.eat}</b><span class="xs mut">jedzenie</span></div></div>`;
  h+=`<p class="xs mut" style="margin-top:6px">Ziarno siewne: ${r.seedR} · poletka: ${r.plots}${r.field.planted?` · obsadzone: ${r.field.planted}`:''}</p></div>`;
@@ -1322,8 +1337,10 @@ function viewHQ(){const s=getSlots();let h=`<div class="card"><h2>💾 Zapis i o
  return h+`<button class="btn2" style="text-align:center;color:var(--bad)" data-a="reset">Wyczyść cały postęp</button>`;}
 
 function render(){document.getElementById('hd').innerHTML=header();
+ if(!tabOn(UI.tab))UI.tab='gra';
  clearTimer();document.getElementById('main').innerHTML={gra:viewGame,mapa:viewMap,rod:viewRod,pam:viewPam,life:viewLife,hq:viewHQ}[UI.tab]();startTimer();
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===UI.tab));}
+ const nw=G.run?newTabs(G.run).map(d=>d.k):[];
+ document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===UI.tab);b.style.display=tabOn(b.dataset.v)?'':'none';b.classList.toggle('new',nw.includes(b.dataset.v));});}
 let tt;function toast(m,ms=2400){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),ms);}
 function stamp(){const d=new Date();return d.toLocaleDateString('pl-PL')+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});}
 function copyFrom(id,txt){const t=document.getElementById(id);if(txt!=null)t.value=txt;t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Skopiowano. Wklej np. do Notatek.'),()=>toast('Zaznaczono — skopiuj ręcznie.'));}catch(e){toast('Zaznaczono — skopiuj ręcznie.');}}
@@ -1331,7 +1348,8 @@ function copyFrom(id,txt){const t=document.getElementById(id);if(txt!=null)t.val
 /* ---------- akcje ---------- */
 const toTop=()=>{try{scrollTo(0,0);}catch(e){}};
 const A={
- tab:v=>{UI.tab=v;toTop();},
+ tab:v=>{UI.tab=v;const r=G.run;if(r){ensureTabs(r);if(!r.seenT.includes(v))r.seenT.push(v);}toTop();},
+ tabLater:v=>{const r=G.run;ensureTabs(r);if(!r.seenT.includes(v))r.seenT.push(v);},
  sx:v=>{UI.setup.sex=v;},
  newRun:()=>{newRun({sex:UI.setup.sex,name:UI.setup.name.trim()});toTop();},
  km:v=>{const[k,x]=v.split(':');G.run.kamon[k]=k==='ring'||k==='n'?+x:x;},
@@ -1425,9 +1443,9 @@ function viewQuiet(){const r=G.run,q=quietFor(r);if(!q){r.phase='plan';return vi
  return`<div class="card"><div class="xs mut">CICHA CHWILA · ${seasonLabel(r.s)}</div><h2>${esc(q.t)}</h2>${q.img?IMG(q.img):''}<p>${esc(q.d(r))}</p>${q.th?thought(q.th(r)):''}${q.ch.map((c,i)=>`<button class="choice" data-a="quiet" data-v="${i}">${esc(lbl(c.l,r))}${c.s?`<small>${esc(c.s)}</small>`:''}</button>`).join('')}</div>`;}
 function viewLvl(){const r=G.run,sc=lvScene(r);if(!sc){r.phase='plan';return viewPlan();}
  return`<div class="card"><div class="xs mut">CICHA CHWILA · ${seasonLabel(r.s)}</div><h2>${SK_I[sc.k]} ${esc(sc.t)}</h2><p>${esc(sc.d)}</p>${thought(sc.th)}${sc.tr?`<h3>Co w tobie zostaje?</h3>`+sc.tr.map(t=>`<button class="choice" data-a="lvl" data-v="${t[0]}">${esc(t[1])}<small>${esc(t[2])}</small></button>`).join(''):`<button class="btn" data-a="lvl" data-v="">Dalej ▶</button>`}</div>`;}
-function skillsCard(r){ensureLv(r);const dots=(l,c)=>'●'.repeat(l)+'○'.repeat(5-l);
+function skillsCard(r){ensureLv(r);if(r.s<2&&!SK.some(k=>r.lv.l[k]>0))return'';const dots=(l,c)=>'●'.repeat(l)+'○'.repeat(5-l);
  return`<div class="card"><h2>Umiejętności</h2><p class="xs mut">Wiek: ${ageOf(r)} lat. Ciało i Łuk rosną razem z latami. Rośnie to, co robisz, czego się uczysz i co przeżywasz.</p>${SK.map(k=>{const l=r.lv.l[k];return`<div class="mem"><div class="row"><div style="flex:2"><b>${SK_I[k]} ${SK_N[k]}</b><div class="xs">${esc(LV_N[k][l])}</div></div><div style="flex:0 0 auto;letter-spacing:2px">${dots(l)}</div></div></div>`;}).join('')}${r.lv.cechy.length?`<h3>Cechy</h3>${r.lv.cechy.map(id=>{const t=lvTrait(id);return t?`<p class="sm">✦ <b>${esc(t[1])}</b> — ${esc(t[2])}</p>`:'';}).join('')}`:''}</div>`;}
-function eveCard(r){if(r.hero.away)return'';const o=lvEveOpts(r);if(o.length<2&&!hasT(r,'glos'))return'';const cur=o.includes(r.lv.eve)?r.lv.eve:'rest';
+function eveCard(r){if(r.hero.away||r.s<2)return'';const o=lvEveOpts(r);if(o.length<2&&!hasT(r,'glos'))return'';const cur=o.includes(r.lv.eve)?r.lv.eve:'rest';
  return`<div class="card"><h2>🌙 Wieczór</h2><p class="xs mut">Po pracy możesz się uczyć. Kosztuje to twoje siły (${r.family[0].e}).</p><div class="chips">${o.map(k=>`<button class="chip ${cur===k?'on':''}" data-a="eve" data-v="${k}">${esc(k==='heiji'&&r.hero.sex==='f'?'Z Heijim: biegi i tropy':EVE[k].n)} <span class="mut">${EVE[k].s}</span></button>`).join('')}</div>${hasT(r,'glos')&&!r.lv.glos&&r.unl.duty?`<button class="btn2" data-a="glos" style="margin-top:8px">🗣 Poproś pana o łaskę (raz) — łaska +8</button>`:''}</div>`;}
 function viewQuietRes(){const r=G.run;return`<div class="card"><h2>${esc(r.qRes.t)}</h2><p>${esc(r.qRes.txt)}</p><button class="btn" data-a="qNext">Do pracy ▶</button></div>`;}
 function viewDeath(){const r=G.run,d=curDeath(r);if(!d){deathNext();return viewGame();}const S=SCENE[d.who](r);
