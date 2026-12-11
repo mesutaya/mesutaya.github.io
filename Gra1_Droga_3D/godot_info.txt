@@ -1,0 +1,12 @@
+Czas: 2026-12-11 17:20:19
+Blender: 5.3.0 | C:\Program Files\Blender Foundation\Blender 5.3\blender.exe | Python 3.13.13
+Znalezione pliki Godota: 2
+  C:\Users\micha\Desktop\Godot_v4.8-stable_win64.exe -> 4.8.stable.official.6b1d9928d
+  C:\Users\micha\Desktop\Godot_v4.8-stable_win64_console.exe -> 4.8.stable.official.6b1d9928d
+Szablony eksportu: C:\Users\micha\AppData\Roaming\Godot\export_templates istnieje
+Modele na tym Blenderze: OK (3.8 s) OK ['bohater.glb', 'bohater_mixamo.fbx', 'chata.glb', 'dwor.glb', 'modele.blend']
+   bohater.glb 53448 B
+   bohater_mixamo.fbx 33676 B
+   chata.glb 42064 B
+   dwor.glb 126796 B
+   modele.blend 158557 B
